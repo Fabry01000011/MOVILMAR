@@ -1,5 +1,7 @@
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { Button } from "@/components/ui/button";
 import { CurrentYear } from "@/components/layout/current-year";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { STORE_INFO } from "@/config/store";
@@ -12,7 +14,14 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
           <Link href="/" aria-label="Movilmar, ir al inicio">
             <Logo />
           </Link>
-          <ThemeToggle />
+          <nav className="flex items-center gap-1">
+            <ThemeToggle />
+            <Button asChild variant="ghost" size="icon">
+              <Link href="/mi-cuenta" aria-label="Mi cuenta">
+                <UserRound className="size-5" />
+              </Link>
+            </Button>
+          </nav>
         </div>
       </header>
 
