@@ -56,7 +56,10 @@ supabase migration repair --db-url "$SUPABASE_DB_URL" --status applied \
   OAuth "Aplicación web" de Google Cloud, con este URI de redirección
   autorizado: `https://<project-ref>.supabase.co/auth/v1/callback`.
 
-## 4. Primer administrador
+## 4. Administradores
+
+Administrador actual: la cuenta del desarrollador (asignado el 30/11/2026).
+Para agregar o cambiar el administrador:
 
 Registrarse en `/registro` con el correo del administrador, confirmar el
 correo y en el SQL Editor:
