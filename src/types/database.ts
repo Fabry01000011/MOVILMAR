@@ -906,6 +906,37 @@ export type Database = {
         Args: { p_note?: string; p_order_id: string; p_status: string }
         Returns: undefined
       }
+      catalog_search: {
+        Args: {
+          p_category_slug?: string
+          p_featured_only?: boolean
+          p_limit?: number
+          p_max_price_cents?: number
+          p_min_price_cents?: number
+          p_offset?: number
+          p_only_available?: boolean
+          p_query?: string
+          p_sort?: string
+        }
+        Returns: {
+          available_units: number
+          brand: string
+          category_name: string
+          category_slug: string
+          cover_image_path: string
+          created_at: string
+          has_price_range: boolean
+          has_sale: boolean
+          id: string
+          is_featured: boolean
+          list_price_cents: number
+          name: string
+          price_from_cents: number
+          slug: string
+          total_count: number
+          variant_count: number
+        }[]
+      }
       checkout_create_order: {
         Args: {
           p_access_token_hash: string
