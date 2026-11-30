@@ -86,7 +86,10 @@ async function ProductContent({ params }: PageProps<"/producto/[slug]">) {
         aria-label="Ruta de navegación"
         className="text-muted-foreground flex flex-wrap items-center gap-1 text-sm"
       >
-        <Link href="/catalogo" className="hover:text-foreground">
+        <Link
+          href="/catalogo"
+          className="hover:text-foreground inline-flex min-h-11 items-center"
+        >
           Catálogo
         </Link>
         {product.category ? (
@@ -94,7 +97,7 @@ async function ProductContent({ params }: PageProps<"/producto/[slug]">) {
             <ChevronRight className="size-4" aria-hidden="true" />
             <Link
               href={`/categoria/${product.category.slug}`}
-              className="hover:text-foreground"
+              className="hover:text-foreground inline-flex min-h-11 items-center"
             >
               {product.category.name}
             </Link>

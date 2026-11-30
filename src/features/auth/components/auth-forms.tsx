@@ -40,7 +40,7 @@ export function SignInForm({ next }: { next?: string }) {
       />
       <Link
         href="/recuperar-contrasena"
-        className="text-primary justify-self-end text-sm hover:underline"
+        className="text-primary -my-2 inline-flex min-h-11 items-center justify-self-end text-sm hover:underline"
       >
         Olvidé mi contraseña
       </Link>
