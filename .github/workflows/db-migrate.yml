@@ -1,0 +1,63 @@
+name: Database migrations
+
+# Manual on purpose: schema changes reach production only when someone
+# reviews the dry run and decides to apply them.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply migrations (unchecked = dry run only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to commit regenerated database types
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      # Supabase > Connect > Session pooler connection string (IPv4).
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Check secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing secret SUPABASE_DB_URL in the 'production' environment"
+            exit 1
+          fi
+
+      - name: Pending migrations (dry run)
+        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+
+      - name: Apply migrations
+        if: ${{ inputs.apply }}
+        run: supabase db push --db-url "$SUPABASE_DB_URL"
+
+      - name: Regenerate TypeScript types
+        if: ${{ inputs.apply }}
+        run: supabase gen types typescript --db-url "$SUPABASE_DB_URL" --schema public > src/types/database.ts
+
+      - name: Commit types if they changed
+        if: ${{ inputs.apply }}
+        run: |
+          if git diff --quiet -- src/types/database.ts; then
+            echo "Types unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/types/database.ts
+          git commit -m "chore(db): regenerate database types"
+          git push
