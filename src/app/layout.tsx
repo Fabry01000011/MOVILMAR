@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { resolveSiteUrl } from "@/lib/env";
 import "./globals.css";
 
 // Fonts are self-hosted (OFL licensed) so builds never depend on Google Fonts.
@@ -19,9 +20,7 @@ const sora = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(resolveSiteUrl()),
   title: {
     default: "Movilmar | Tecnología y más en Buenos Aires",
     template: "%s | Movilmar",

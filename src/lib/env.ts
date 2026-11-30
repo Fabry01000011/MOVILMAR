@@ -15,9 +15,21 @@ export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
 let cachedPublicEnv: PublicEnv | undefined;
 
+/**
+ * Canonical site URL. An explicit NEXT_PUBLIC_SITE_URL wins (custom domain);
+ * otherwise falls back to the production URL Vercel exposes automatically,
+ * and finally to localhost for development.
+ */
+export function resolveSiteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const vercelHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercelHost) return `https://${vercelHost}`;
+  return "http://localhost:3000";
+}
+
 export function getPublicEnv(): PublicEnv {
   cachedPublicEnv ??= publicEnvSchema.parse({
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SITE_URL: resolveSiteUrl(),
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

@@ -9,8 +9,10 @@ import type { Database } from "@/types/database";
  * Create a new one for every request; never share it across requests.
  */
 export async function createSupabaseServerClient() {
-  const env = getPublicEnv();
+  // cookies() first: it marks the render as request-time, so prerendering
+  // stops here instead of evaluating env/client creation at build time.
   const cookieStore = await cookies();
+  const env = getPublicEnv();
 
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
