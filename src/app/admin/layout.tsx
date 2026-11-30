@@ -27,7 +27,30 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
               Panel
             </span>
           </Link>
-          <ThemeToggle />
+          <nav
+            aria-label="Secciones del panel"
+            className="flex items-center gap-1"
+          >
+            <Link
+              href="/admin"
+              className="hover:bg-accent rounded-md px-3 py-2 text-sm font-medium"
+            >
+              Inicio
+            </Link>
+            <Link
+              href="/admin/productos"
+              className="hover:bg-accent rounded-md px-3 py-2 text-sm font-medium"
+            >
+              Productos
+            </Link>
+            <Link
+              href="/"
+              className="hover:bg-accent hidden rounded-md px-3 py-2 text-sm font-medium sm:block"
+            >
+              Ver tienda
+            </Link>
+            <ThemeToggle />
+          </nav>
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
