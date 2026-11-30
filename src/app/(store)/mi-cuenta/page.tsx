@@ -1,16 +1,19 @@
+import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
 import { FormMessage } from "@/features/auth/components/form-field";
-import { requireUser } from "@/features/auth/session";
+import { isCurrentUserAdmin, requireUser } from "@/features/auth/session";
 
 export const metadata: Metadata = { title: "Mi cuenta" };
 
 async function AccountContent({ searchParams }: PageProps<"/mi-cuenta">) {
-  const [user, params] = await Promise.all([
+  const [user, params, isAdmin] = await Promise.all([
     requireUser("/mi-cuenta"),
     searchParams,
+    isCurrentUserAdmin(),
   ]);
   const passwordUpdated = params.contrasena === "actualizada";
 
@@ -31,6 +34,14 @@ async function AccountContent({ searchParams }: PageProps<"/mi-cuenta">) {
       <p className="text-muted-foreground text-sm">
         Pronto vas a poder ver acá tus pedidos, datos y direcciones.
       </p>
+      {isAdmin ? (
+        <Button asChild size="lg" className="w-full sm:w-fit">
+          <Link href="/admin">
+            <ShieldCheck aria-hidden="true" />
+            Administrar tienda
+          </Link>
+        </Button>
+      ) : null}
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Cerrar sesión

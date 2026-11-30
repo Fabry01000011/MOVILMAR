@@ -43,3 +43,12 @@ test("theme toggle switches to dark mode and remembers it", async ({
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
 });
+
+test("visitors never see the admin shortcut", async ({ page }) => {
+  for (const path of ["/", "/ingresar"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("link", { name: "Administrar tienda" }),
+    ).toHaveCount(0);
+  }
+});

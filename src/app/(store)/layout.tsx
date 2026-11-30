@@ -1,14 +1,19 @@
 import { Search, UserRound } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { CurrentYear } from "@/components/layout/current-year";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { STORE_INFO } from "@/config/store";
+import { AdminBar } from "@/features/admin/components/admin-bar";
 
 export default function StoreLayout({ children }: LayoutProps<"/">) {
   return (
     <>
+      <Suspense fallback={null}>
+        <AdminBar />
+      </Suspense>
       <header className="bg-background/85 sticky top-0 z-40 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link

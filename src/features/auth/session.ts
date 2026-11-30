@@ -31,8 +31,19 @@ export async function requireUser(next: string): Promise<SessionUser> {
  */
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser("/admin");
-  const supabase = await createSupabaseServerClient();
-  const { data: isAdmin, error } = await supabase.rpc("is_admin");
-  if (error || isAdmin !== true) redirect("/");
+  if (!(await isCurrentUserAdmin())) redirect("/");
   return user;
 }
+
+/**
+ * True when the signed-in user has the admin role (checked in the database).
+ * For showing admin shortcuts only: authorization still happens in
+ * requireAdmin(), RLS and the admin RPCs. Fails closed on any error.
+ */
+export const isCurrentUserAdmin = cache(async (): Promise<boolean> => {
+  const user = await getSessionUser();
+  if (!user) return false;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("is_admin");
+  return !error && data === true;
+});
