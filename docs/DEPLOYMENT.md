@@ -5,15 +5,20 @@ Proyecto Vercel: `movilmar` (equipo `fabry01000011s-projects`), conectado a
 https://movilmar-three.vercel.app. Las funciones corren en São Paulo (`gru1`,
 ver `vercel.json`), junto a la base de datos.
 
-## 1. Base de datos (Supabase vía Vercel Marketplace)
+## 1. Base de datos
 
-1. Vercel → proyecto `movilmar` → **Storage** → **Create Database** → **Supabase**.
-2. Región: **São Paulo (sa-east-1)**, la más cercana a Buenos Aires.
-3. Conectar a `movilmar` en Production, Preview y Development.
+Proyecto Supabase **`movilmar`** (ref `lxkikinzcttojqsoebtb`), región
+**São Paulo (`sa-east-1`)**, en la organización administrada por Vercel.
+Es exclusivo de MOVILMAR: nunca compartir base con otros proyectos.
 
-La integración carga `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SECRET_KEY`, que son los
-nombres que usa el código. `NEXT_PUBLIC_SITE_URL` es opcional: si falta, se
+> 30/11/2026: el proyecto de Vercel se conectó por error a la base de
+> agro-cord-s (`supabase-claret-lantern`) y se aplicaron ahí las
+> migraciones. Se limpiaron por completo (agro-cord-s no tenía datos) y
+> se creó esta base propia.
+
+Variables que necesita el proyecto de Vercel `movilmar`:
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y
+`SUPABASE_SECRET_KEY`. `NEXT_PUBLIC_SITE_URL` es opcional: si falta, se
 usa el dominio de producción de Vercel.
 
 ## 2. Migraciones
