@@ -45,7 +45,10 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       de transferencia o efectivo, registro de reembolso, notas internas,
       contacto por WhatsApp) y clientes derivados de los pedidos (incluye
       invitados). Se prueba con datos reales cuando exista el checkout.
-- [ ] Día 14: importación CSV y pruebas.
+- [x] Día 14: importación de catálogo por CSV (plantilla propia, vista
+      previa con errores por línea, todo o nada, actualiza por SKU, nunca
+      borra) y exportación del catálogo actual en el mismo formato.
+      Pendiente: adaptar al export de Mercado Shops cuando esté el archivo.
 
 ## Sprint 3 — Checkout y pagos (días 15–21)
 

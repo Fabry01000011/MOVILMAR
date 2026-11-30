@@ -1,5 +1,6 @@
 import {
   Boxes,
+  FileSpreadsheet,
   FolderTree,
   LayoutDashboard,
   Package,
@@ -21,6 +22,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/categorias", label: "Categorías", icon: FolderTree },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
+  { href: "/admin/importar", label: "Importar", icon: FileSpreadsheet },
   { href: "/admin/pedidos", label: "Pedidos", icon: ReceiptText },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
 ];

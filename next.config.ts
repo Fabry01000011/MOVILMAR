@@ -13,6 +13,13 @@ const productImagesPattern = supabaseUrl
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    serverActions: {
+      // The admin CSV import sends up to 3000 rows in one action (default 1MB).
+      // Stays under Vercel's 4.5MB request limit; every action validates input.
+      bodySizeLimit: "4mb",
+    },
+  },
   images: {
     remotePatterns: productImagesPattern,
     formats: ["image/avif", "image/webp"],

@@ -9,6 +9,7 @@ for (const path of [
   "/admin/inventario",
   "/admin/pedidos",
   "/admin/clientes",
+  "/admin/importar",
   "/mi-cuenta",
 ]) {
   test(`anonymous visitors to ${path} are sent to sign in`, async ({
