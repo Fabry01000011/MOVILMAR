@@ -1,9 +1,22 @@
 import type { NextConfig } from "next";
 
+// Only product photos from this project's public bucket may be optimized.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const productImagesPattern = supabaseUrl
+  ? [
+      new URL(
+        `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/product-images/**`,
+      ),
+    ]
+  : [];
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    remotePatterns: productImagesPattern,
+    formats: ["image/avif", "image/webp"],
+  },
   turbopack: {
     rules: {
       "*.css": {
