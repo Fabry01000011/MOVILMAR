@@ -48,3 +48,19 @@ function assertSafeCents(cents: number): void {
     throw new RangeError(`Invalid cents amount: ${cents}`);
   }
 }
+
+/**
+ * Integer cents -> the editable text an admin would type:
+ * 1500000 -> "15.000", 1250050 -> "12.500,50". Round-trips with
+ * parseArsToCents.
+ */
+export function centsToInput(cents: number): string {
+  assertSafeCents(cents);
+  const pesos = Math.trunc(cents / 100);
+  const rest = cents % 100;
+  const grouped = pesos.toLocaleString("es-AR", {
+    useGrouping: true,
+    maximumFractionDigits: 0,
+  });
+  return rest === 0 ? grouped : `${grouped},${String(rest).padStart(2, "0")}`;
+}

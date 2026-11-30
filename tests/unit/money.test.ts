@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatArs, parseArsToCents } from "@/lib/money";
+import { centsToInput, formatArs, parseArsToCents } from "@/lib/money";
 
 describe("formatArs", () => {
   it("formats integer cents as Argentine pesos", () => {
@@ -36,4 +36,18 @@ describe("parseArsToCents", () => {
       expect(parseArsToCents(input)).toBeNull();
     },
   );
+});
+
+describe("centsToInput", () => {
+  it("formats cents the way an admin types them", () => {
+    expect(centsToInput(1_500_000)).toBe("15.000");
+    expect(centsToInput(1_250_050)).toBe("12.500,50");
+    expect(centsToInput(5)).toBe("0,05");
+  });
+
+  it("round-trips with parseArsToCents", () => {
+    for (const cents of [0, 1, 99, 100, 1_234_567, 999_999_999]) {
+      expect(parseArsToCents(centsToInput(cents))).toBe(cents);
+    }
+  });
 });

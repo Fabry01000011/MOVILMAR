@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
 
-for (const path of ["/admin", "/admin/productos", "/mi-cuenta"]) {
+for (const path of [
+  "/admin",
+  "/admin/productos",
+  "/admin/productos/nuevo",
+  "/mi-cuenta",
+]) {
   test(`anonymous visitors to ${path} are sent to sign in`, async ({
     page,
   }) => {
