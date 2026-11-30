@@ -14,9 +14,11 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       `/mi-cuenta` y gate de admin. Verificado en producción: registro,
       confirmación de correo, creación de perfil y rol admin.
       **Pendiente:** proveedor Google (requiere credenciales de Google Cloud).
-- [ ] Día 5: catálogo, categorías, ficha de producto con selector de variantes.
+- [x] Día 5: catálogo (`/catalogo`), categorías (`/categoria/[slug]`), ficha con
+      selector de variantes (`/producto/[slug]`), destacados en la home y búsqueda
+      sin acentos por nombre, marca, descripción, categoría, variante y SKU.
 - [ ] Día 6: Storage y carga de fotos.
-- [ ] Día 7: responsive, búsqueda/filtros y pruebas.
+- [ ] Día 7: responsive y pruebas (búsqueda y filtros ya hechos en el día 5).
 
 ## Sprint 2 — Backoffice e inventario (días 8–14)
 
@@ -25,6 +27,10 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 ## Sprint 4 — Producción (días 22–30)
 
 ## Abierto / a confirmar
+
+- Catálogo de demostración cargado en producción (productos `demo-*`, SKU
+  `DEMO-*`). Borrar con `supabase/seed/remove_demo_catalog.sql` antes de cargar
+  el catálogo real.
 
 - GitHub Actions bloqueado por un problema de facturación de la cuenta de
   GitHub: el CI y el workflow de migraciones no corren hasta resolverlo.

@@ -97,6 +97,10 @@ begin
   perform test_catalog.assert(test_catalog.slugs('cargador 20w') = 'cargador-rapido-20w', 'all words must match');
   perform test_catalog.assert(test_catalog.slugs('cargador xyz') = '', 'one unmatched word excludes the product');
   perform test_catalog.assert(test_catalog.slugs('ruido') = 'auriculares-bluetooth-pro', 'search in description');
+  perform test_catalog.assert(test_catalog.slugs('auriculares blanco') = 'auriculares-bluetooth-pro',
+    'search matches variant option values together with the name');
+  perform test_catalog.assert(test_catalog.slugs('cargadores apple') = 'cargador-rapido-20w',
+    'search matches the category name');
   perform test_catalog.assert(test_catalog.slugs('100%') = 'funda-silicona', 'percent sign matched literally');
   perform test_catalog.assert(test_catalog.slugs('%') = 'funda-silicona', 'lone wildcard is not "match all"');
   perform test_catalog.assert(test_catalog.slugs('_') = '', 'underscore is not a single-char wildcard');
