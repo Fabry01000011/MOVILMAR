@@ -886,6 +886,7 @@ export type Database = {
         Returns: undefined
       }
       admin_dashboard_summary: { Args: never; Returns: Json }
+      admin_delete_product: { Args: { p_product_id: string }; Returns: string[] }
       admin_mark_payment_refunded: {
         Args: { p_note: string; p_order_id: string }
         Returns: undefined
@@ -898,6 +899,10 @@ export type Database = {
           p_variant_id: string
         }
         Returns: number
+      }
+      admin_save_product: {
+        Args: { p_product: Json; p_variants: Json }
+        Returns: string
       }
       admin_resolve_review: {
         Args: { p_note: string; p_order_id: string }
