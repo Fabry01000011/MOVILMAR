@@ -21,8 +21,8 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/categorias", label: "Categorías", icon: FolderTree },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
-  { href: "/admin/pedidos", label: "Pedidos", icon: ReceiptText, soon: true },
-  { href: "/admin/clientes", label: "Clientes", icon: Users, soon: true },
+  { href: "/admin/pedidos", label: "Pedidos", icon: ReceiptText },
+  { href: "/admin/clientes", label: "Clientes", icon: Users },
 ];
 
 /** "/admin" matches only itself; sections also match their sub-pages. */

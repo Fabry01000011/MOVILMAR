@@ -181,28 +181,31 @@ function Attention({ summary: s }: { summary: DashboardSummary }) {
       icon: Banknote,
       label: "Transferencias por confirmar",
       count: s.transfers_to_confirm,
+      href: "/admin/pedidos?vista=cobrar",
     },
     {
       icon: ShieldAlert,
       label: "Pedidos para revisar",
       count: s.orders_need_review,
+      href: "/admin/pedidos?vista=revisar",
     },
     {
       icon: ClipboardList,
       label: "Pedidos para preparar",
       count: s.orders_to_prepare,
+      href: "/admin/pedidos?vista=atender",
     },
     {
       icon: Camera,
       label: "Productos sin fotos",
       count: s.products_without_photos,
-      href: "/admin/productos",
+      href: "/admin/productos?estado=sin-fotos",
     },
     {
       icon: EyeOff,
       label: "Productos ocultos",
       count: s.products_hidden,
-      href: "/admin/productos",
+      href: "/admin/productos?estado=ocultos",
     },
   ];
 

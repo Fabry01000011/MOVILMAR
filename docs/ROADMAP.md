@@ -40,7 +40,11 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 - [x] Día 12: inventario con filtros (stock bajo, sin stock), reposición,
       venta en el local, baja con motivo y conteo físico (la base calcula la
       diferencia con la variante bloqueada); historial de movimientos.
-- [ ] Día 13: pedidos y clientes.
+- [x] Día 13: pedidos (vistas Para atender / Por cobrar / Para revisar /
+      Todos, búsqueda, detalle con historial, cambio de estado, confirmación
+      de transferencia o efectivo, registro de reembolso, notas internas,
+      contacto por WhatsApp) y clientes derivados de los pedidos (incluye
+      invitados). Se prueba con datos reales cuando exista el checkout.
 - [ ] Día 14: importación CSV y pruebas.
 
 ## Sprint 3 — Checkout y pagos (días 15–21)
