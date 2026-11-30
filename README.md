@@ -42,4 +42,5 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm test:db && pnpm build
 | `docs/SECURITY.md`        | Modelo de seguridad y pendientes                |
 | `docs/DECISIONS.md`       | Decisiones y cambios respecto del plan original |
 | `docs/BRAND.md`           | Identidad visual                                |
+| `docs/DEPLOYMENT.md`      | Vercel, Supabase, migraciones y Auth            |
 | `docs/ROADMAP.md`         | Avance del plan de 30 días                      |
