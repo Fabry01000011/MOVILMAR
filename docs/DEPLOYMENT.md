@@ -1,7 +1,9 @@
 # Despliegue
 
 Proyecto Vercel: `movilmar` (equipo `fabry01000011s-projects`), conectado a
-`Fabry01000011/MOVILMAR`. Cada push a `main` despliega a producción.
+`Fabry01000011/MOVILMAR`. Cada push a `main` despliega a producción en
+https://movilmar-three.vercel.app. Las funciones corren en São Paulo (`gru1`,
+ver `vercel.json`), junto a la base de datos.
 
 ## 1. Base de datos (Supabase vía Vercel Marketplace)
 
@@ -40,8 +42,8 @@ supabase migration repair --db-url "$SUPABASE_DB_URL" --status applied \
 ## 3. Autenticación (Supabase → Authentication)
 
 - **URL Configuration**
-  - Site URL: `https://movilmar.vercel.app` (o el dominio definitivo)
-  - Redirect URLs: `https://movilmar.vercel.app/auth/callback**`,
+  - Site URL: `https://movilmar-three.vercel.app` (o el dominio definitivo)
+  - Redirect URLs: `https://movilmar-three.vercel.app/auth/callback**`,
     `http://localhost:3000/auth/callback**`
 - **Sign In / Providers → Email**: confirmación de correo activada;
   contraseña de al menos 8 caracteres.
