@@ -887,6 +887,7 @@ export type Database = {
       }
       admin_dashboard_summary: { Args: never; Returns: Json }
       admin_delete_product: { Args: { p_product_id: string }; Returns: string[] }
+      admin_import_catalog: { Args: { p_products: Json }; Returns: Json }
       admin_list_customers: {
         Args: { p_limit?: number; p_offset?: number; p_query?: string }
         Returns: {
