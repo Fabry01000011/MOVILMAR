@@ -54,6 +54,7 @@ Restricciones: `stock_on_hand >= 0`, `stock_reserved >= 0` y
 | `admin_save_product(...)`           | Admin               | Crea/edita producto + variantes en una transacción      |
 | `admin_delete_product(...)`         | Admin               | Borra un producto sin historial; devuelve sus fotos     |
 | `admin_dashboard_summary()`         | Admin               | Métricas del inicio del panel                           |
+| `admin_set_stock_count(...)`        | Admin               | Conteo físico: ajusta la diferencia con fila bloqueada  |
 | `admin_update_order_status(...)`    | Admin               | Avanza o cancela un pedido                              |
 | `admin_confirm_manual_payment(...)` | Admin               | Registra transferencia o efectivo                       |
 | `admin_mark_payment_refunded(...)`  | Admin               | Registra un reembolso hecho fuera del sistema           |

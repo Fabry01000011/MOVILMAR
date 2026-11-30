@@ -37,7 +37,9 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 - [x] Día 11: categorías (crear, editar, ordenar, ocultar, borrar), con
       máximo dos niveles garantizado por la base. Acceso «Administrar tienda»
       visible solo para administradores.
-- [ ] Día 12: inventario, movimientos y alertas.
+- [x] Día 12: inventario con filtros (stock bajo, sin stock), reposición,
+      venta en el local, baja con motivo y conteo físico (la base calcula la
+      diferencia con la variante bloqueada); historial de movimientos.
 - [ ] Día 13: pedidos y clientes.
 - [ ] Día 14: importación CSV y pruebas.
 

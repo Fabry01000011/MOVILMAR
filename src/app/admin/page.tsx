@@ -159,6 +159,13 @@ function LowStock({ summary }: { summary: DashboardSummary }) {
           Mostrando las {items.length} más urgentes de {total}.
         </p>
       ) : null}
+      <Link
+        href="/admin/inventario?filtro=bajo"
+        className="text-primary inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold hover:underline"
+      >
+        Reponer en Inventario
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
     </section>
   );
 }
