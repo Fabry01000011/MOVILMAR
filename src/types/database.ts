@@ -887,6 +887,22 @@ export type Database = {
       }
       admin_dashboard_summary: { Args: never; Returns: Json }
       admin_delete_product: { Args: { p_product_id: string }; Returns: string[] }
+      admin_list_customers: {
+        Args: { p_limit?: number; p_offset?: number; p_query?: string }
+        Returns: {
+          email: string
+          first_name: string
+          last_name: string
+          phone: string
+          has_account: boolean
+          orders_count: number
+          paid_orders: number
+          spent_cents: number
+          last_order_at: string
+          last_order_id: string
+          total_count: number
+        }[]
+      }
       admin_mark_payment_refunded: {
         Args: { p_note: string; p_order_id: string }
         Returns: undefined
