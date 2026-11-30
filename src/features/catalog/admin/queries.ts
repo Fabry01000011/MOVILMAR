@@ -205,3 +205,44 @@ export async function getAdminProduct(
       })),
   };
 }
+
+export type AdminCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  parentId: string | null;
+  description: string | null;
+  position: number;
+  isActive: boolean;
+  productCount: number;
+};
+
+/** Categories for the category manager: parents first, children under them. */
+export async function listAdminCategories(): Promise<AdminCategory[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select(
+      "id, name, slug, parent_id, description, position, is_active, products ( count )",
+    )
+    .order("position")
+    .order("name");
+  if (error) throw new Error(`admin categories failed: ${error.message}`);
+
+  const rows: AdminCategory[] = data.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    parentId: c.parent_id,
+    description: c.description,
+    position: c.position,
+    isActive: c.is_active,
+    productCount: c.products[0]?.count ?? 0,
+  }));
+  return rows
+    .filter((c) => c.parentId === null)
+    .flatMap((parent) => [
+      parent,
+      ...rows.filter((c) => c.parentId === parent.id),
+    ]);
+}

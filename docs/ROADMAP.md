@@ -34,7 +34,9 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       transferencias por confirmar, stock bajo, productos sin fotos).
 - [x] Día 10: alta, edición y borrado de productos y variantes, con stock
       inicial auditado y registro de cambios de precio.
-- [ ] Día 11: categorías (las fotos ya están desde el día 6).
+- [x] Día 11: categorías (crear, editar, ordenar, ocultar, borrar), con
+      máximo dos niveles garantizado por la base. Acceso «Administrar tienda»
+      visible solo para administradores.
 - [ ] Día 12: inventario, movimientos y alertas.
 - [ ] Día 13: pedidos y clientes.
 - [ ] Día 14: importación CSV y pruebas.

@@ -28,6 +28,9 @@ los dos está mal: se corrige y se deja registro en `docs/DECISIONS.md`.
 - Un producto solo se puede **borrar** si nunca tuvo stock ni ventas. Si no,
   se oculta. Al borrarlo se eliminan también sus fotos de Storage.
 - Los cambios de precio quedan en `admin_audit_log` (antes y después).
+- Categorías: dos niveles como máximo (principal y subcategoría); lo
+  garantiza un trigger. Borrar una categoría deja sus productos «Sin
+  categoría»; no se puede borrar si tiene subcategorías.
 
 ## Medios de pago
 
