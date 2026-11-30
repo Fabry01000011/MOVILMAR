@@ -31,6 +31,18 @@ Crear el primer administrador: ver `docs/DATABASE_SCHEMA.md`.
 pnpm typecheck && pnpm lint && pnpm test && pnpm test:db && pnpm build
 ```
 
+Pruebas end-to-end (Playwright, celular y escritorio). Solo leen datos:
+ninguna escribe en la base.
+
+```bash
+pnpm exec playwright install chromium        # una vez
+pnpm test:e2e --grep-invert @data             # contra el build local, sin base
+E2E_BASE_URL=https://movilmar-three.vercel.app pnpm test:e2e   # todo, contra un deploy
+```
+
+Las pruebas `@data` necesitan un proyecto Supabase con al menos un producto
+activo. Si el catálogo está vacío, se saltean en vez de fallar.
+
 ## Documentación
 
 | Documento                 | Contenido                                       |

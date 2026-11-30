@@ -21,7 +21,10 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       a Storage (redimensionadas a 1600 px WebP en el navegador, sin EXIF/GPS),
       portada, orden, borrado y texto alternativo. **Pendiente:** prueba de
       subida real con la cuenta admin.
-- [ ] Día 7: responsive y pruebas (búsqueda y filtros ya hechos en el día 5).
+- [x] Día 7: revisión responsive (360/768/1280 px, claro y oscuro: sin
+      desborde horizontal; objetivos táctiles chicos agrandados a 40–44 px) y
+      pruebas end-to-end con Playwright (32 casos en celular y escritorio).
+      Carga de fotos verificada en producción.
 
 ## Sprint 2 — Backoffice e inventario (días 8–14)
 
