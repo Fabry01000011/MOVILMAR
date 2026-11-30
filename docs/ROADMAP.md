@@ -17,7 +17,10 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 - [x] Día 5: catálogo (`/catalogo`), categorías (`/categoria/[slug]`), ficha con
       selector de variantes (`/producto/[slug]`), destacados en la home y búsqueda
       sin acentos por nombre, marca, descripción, categoría, variante y SKU.
-- [ ] Día 6: Storage y carga de fotos.
+- [x] Día 6: fotos de productos en `/admin/productos/[id]/fotos`: subida directa
+      a Storage (redimensionadas a 1600 px WebP en el navegador, sin EXIF/GPS),
+      portada, orden, borrado y texto alternativo. **Pendiente:** prueba de
+      subida real con la cuenta admin.
 - [ ] Día 7: responsive y pruebas (búsqueda y filtros ya hechos en el día 5).
 
 ## Sprint 2 — Backoffice e inventario (días 8–14)
@@ -27,6 +30,9 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 ## Sprint 4 — Producción (días 22–30)
 
 ## Abierto / a confirmar
+
+- Al borrar un producto (Sprint 2) hay que borrar también sus archivos en
+  Storage: el borrado en cascada solo elimina las filas de `product_images`.
 
 - Catálogo de demostración cargado en producción (productos `demo-*`, SKU
   `DEMO-*`). Borrar con `supabase/seed/remove_demo_catalog.sql` antes de cargar
