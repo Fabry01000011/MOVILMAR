@@ -885,6 +885,7 @@ export type Database = {
         Args: { p_note?: string; p_order_id: string }
         Returns: undefined
       }
+      admin_dashboard_summary: { Args: never; Returns: Json }
       admin_mark_payment_refunded: {
         Args: { p_note: string; p_order_id: string }
         Returns: undefined
