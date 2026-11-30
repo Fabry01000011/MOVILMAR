@@ -1,8 +1,7 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { AddToCart } from "@/features/cart/components/add-to-cart";
 import { cn } from "@/lib/utils";
 import {
   type VariantView,
@@ -108,19 +107,7 @@ export function VariantPicker({
               : "En stock"}
       </p>
 
-      {/* Cart arrives in Sprint 3 (days 15-16); the selected variant id is ready for it. */}
-      <Button
-        size="lg"
-        disabled
-        className="w-full sm:w-auto"
-        data-variant-id={selected?.id}
-      >
-        <ShoppingCart aria-hidden="true" />
-        Agregar al carrito
-      </Button>
-      <p className="text-muted-foreground -mt-3 text-xs">
-        La compra online se habilita en los próximos días.
-      </p>
+      <AddToCart variantId={selected?.id ?? null} available={available} />
     </div>
   );
 }

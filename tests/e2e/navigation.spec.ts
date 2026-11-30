@@ -52,3 +52,10 @@ test("visitors never see the admin shortcut", async ({ page }) => {
     ).toHaveCount(0);
   }
 });
+
+test("an empty cart invites to browse the catalog", async ({ page }) => {
+  await page.goto("/carrito");
+  await expect(page.getByRole("heading", { name: "Tu carrito" })).toBeVisible();
+  await expect(page.getByText("Tu carrito está vacío.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Carrito" })).toBeVisible();
+});

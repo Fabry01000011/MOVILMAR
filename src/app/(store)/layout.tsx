@@ -7,6 +7,7 @@ import { CurrentYear } from "@/components/layout/current-year";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { STORE_INFO } from "@/config/store";
 import { AdminBar } from "@/features/admin/components/admin-bar";
+import { CartLink, CartLinkView } from "@/features/cart/components/cart-link";
 
 export default function StoreLayout({ children }: LayoutProps<"/">) {
   return (
@@ -55,6 +56,9 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
               </Link>
             </Button>
             <ThemeToggle />
+            <Suspense fallback={<CartLinkView count={0} />}>
+              <CartLink />
+            </Suspense>
             <Button asChild variant="ghost" size="icon">
               <Link href="/mi-cuenta" aria-label="Mi cuenta">
                 <UserRound className="size-5" />

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getPublicEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type FormState, submittedValues, validationError } from "./form-state";
+import { mergeGuestCartFor } from "@/features/cart/store";
 import { safeRedirectPath } from "./safe-redirect";
 import {
   newPasswordSchema,
@@ -29,7 +30,7 @@ export async function signInWithPassword(
   if (!parsed.success) return validationError(parsed.error, formData);
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
     // Same message for wrong email or password: do not reveal which accounts exist.
@@ -48,6 +49,7 @@ export async function signInWithPassword(
     };
   }
 
+  if (data.user) await mergeGuestCartFor(data.user.id);
   redirect(safeRedirectPath(formData.get("next")?.toString(), "/mi-cuenta"));
 }
 
