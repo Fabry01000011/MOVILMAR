@@ -459,8 +459,8 @@ rollback;
 -- Storage policies exist (behavior is verified against Supabase).
 do $$ begin
   perform test.assert(
-    (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects') = 3,
-    'storage write policies installed');
+    (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects') = 4,
+    'storage policies installed (admin select, insert, update, delete)');
   perform test.assert(
     not exists (
       select 1 from pg_tables t

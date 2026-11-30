@@ -74,8 +74,27 @@ select app_private.apply_stock_movement('e0000000-0000-0000-0000-000000000003', 
 select app_private.apply_stock_movement('e0000000-0000-0000-0000-000000000005', 'initial', 9, 'manual', null, 'test', null);
 
 insert into public.product_images (product_id, storage_path, position) values
-  ('d0000000-0000-0000-0000-000000000001', 'products/cargador/2.webp', 1),
-  ('d0000000-0000-0000-0000-000000000001', 'products/cargador/1.webp', 0);
+  ('d0000000-0000-0000-0000-000000000001',
+   'products/d0000000-0000-0000-0000-000000000001/22222222-2222-4222-8222-222222222222.webp', 1),
+  ('d0000000-0000-0000-0000-000000000001',
+   'products/d0000000-0000-0000-0000-000000000001/11111111-1111-4111-8111-111111111111.webp', 0);
+
+-- Paths must live in the product's own folder.
+do $$ begin
+  begin
+    insert into public.product_images (product_id, storage_path)
+    values ('d0000000-0000-0000-0000-000000000001',
+            'products/d0000000-0000-0000-0000-000000000002/33333333-3333-4333-8333-333333333333.webp');
+    raise exception 'ASSERTION FAILED: image path of another product was accepted';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into public.product_images (product_id, storage_path)
+    values ('d0000000-0000-0000-0000-000000000001', '../../secret.webp');
+    raise exception 'ASSERTION FAILED: arbitrary image path was accepted';
+  exception when check_violation then null;
+  end;
+end $$;
 
 -- -----------------------------------------------------------------------------
 -- Anonymous storefront visitor
@@ -141,7 +160,7 @@ begin
   select * into r from public.catalog_search('cargador');
   perform test_catalog.assert(r.price_from_cents = 1800000 and r.list_price_cents = 2000000 and r.has_sale,
     'sale price and list price for strike-through');
-  perform test_catalog.assert(r.cover_image_path = 'products/cargador/1.webp', 'cover image is the lowest position');
+  perform test_catalog.assert(r.cover_image_path = 'products/d0000000-0000-0000-0000-000000000001/11111111-1111-4111-8111-111111111111.webp', 'cover image is the lowest position');
   perform test_catalog.assert(r.category_slug = 'cargadores' and r.category_name = 'Cargadores', 'category fields');
   perform test_catalog.assert(r.available_units = 3 and not r.has_price_range, 'single variant fields');
 
@@ -154,6 +173,9 @@ begin
   perform test_catalog.assert(
     not has_function_privilege('anon', 'app_private.transition_order(uuid,text,uuid)', 'EXECUTE'),
     'anon cannot execute internal commerce functions');
+  perform test_catalog.assert(
+    (select count(*) from pg_policies where schemaname = 'storage' and policyname = 'product-images: admin select') = 1,
+    'admin-only select policy on product photos');
 end $$;
 
 reset role;
@@ -168,6 +190,31 @@ do $$ begin
   perform test_catalog.assert(
     test_catalog.slugs(null, null, null, null, true) = 'auriculares-bluetooth-pro',
     'fully reserved products count as unavailable');
+end $$;
+reset role;
+
+-- Only the admin can register product photos.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000cc', 'cliente-catalogo@movilmar.test');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000cc', true);
+do $$ begin
+  begin
+    insert into public.product_images (product_id, storage_path)
+    values ('d0000000-0000-0000-0000-000000000002',
+            'products/d0000000-0000-0000-0000-000000000002/44444444-4444-4444-8444-444444444444.webp');
+    raise exception 'ASSERTION FAILED: customer registered a product photo';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000aa', true);
+do $$ begin
+  insert into public.product_images (product_id, storage_path)
+  values ('d0000000-0000-0000-0000-000000000002',
+          'products/d0000000-0000-0000-0000-000000000002/44444444-4444-4444-8444-444444444444.webp');
+  perform test_catalog.assert(
+    (select cover_image_path from public.catalog_search('auriculares')) like '%44444444-4444%',
+    'admin-registered photo becomes the cover');
 end $$;
 reset role;
 
