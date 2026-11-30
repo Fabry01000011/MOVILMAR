@@ -908,6 +908,10 @@ export type Database = {
         Args: { p_note: string; p_order_id: string }
         Returns: undefined
       }
+      admin_set_stock_count: {
+        Args: { p_counted: number; p_reason?: string; p_variant_id: string }
+        Returns: number
+      }
       admin_update_order_status: {
         Args: { p_note?: string; p_order_id: string; p_status: string }
         Returns: undefined
