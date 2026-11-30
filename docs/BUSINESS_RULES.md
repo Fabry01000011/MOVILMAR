@@ -21,6 +21,13 @@ los dos está mal: se corrige y se deja registro en `docs/DECISIONS.md`.
 - No puede haber dos variantes con la misma combinación de opciones.
 - El precio promocional, si existe, es menor al precio de lista.
 - Los productos nacen **no publicados** (`is_active = false`).
+- Guardar un producto **nunca cambia el stock**. Las variantes nuevas pueden
+  traer stock inicial, que se registra como movimiento `initial`.
+- Quitar una variante del editor la **borra** si nunca tuvo stock ni
+  reservas; si tuvo, la **desactiva** para conservar el historial.
+- Un producto solo se puede **borrar** si nunca tuvo stock ni ventas. Si no,
+  se oculta. Al borrarlo se eliminan también sus fotos de Storage.
+- Los cambios de precio quedan en `admin_audit_log` (antes y después).
 
 ## Medios de pago
 

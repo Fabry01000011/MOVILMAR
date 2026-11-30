@@ -28,14 +28,22 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 
 ## Sprint 2 — Backoffice e inventario (días 8–14)
 
+- [x] Día 8: navegación del panel (barra lateral en escritorio, barra
+      deslizable en celular), cierre de sesión.
+- [x] Día 9: inicio con métricas reales (ventas, pedidos abiertos,
+      transferencias por confirmar, stock bajo, productos sin fotos).
+- [x] Día 10: alta, edición y borrado de productos y variantes, con stock
+      inicial auditado y registro de cambios de precio.
+- [ ] Día 11: categorías (las fotos ya están desde el día 6).
+- [ ] Día 12: inventario, movimientos y alertas.
+- [ ] Día 13: pedidos y clientes.
+- [ ] Día 14: importación CSV y pruebas.
+
 ## Sprint 3 — Checkout y pagos (días 15–21)
 
 ## Sprint 4 — Producción (días 22–30)
 
 ## Abierto / a confirmar
-
-- Al borrar un producto (Sprint 2) hay que borrar también sus archivos en
-  Storage: el borrado en cascada solo elimina las filas de `product_images`.
 
 - Catálogo de demostración cargado en producción (productos `demo-*`, SKU
   `DEMO-*`). Borrar con `supabase/seed/remove_demo_catalog.sql` antes de cargar
