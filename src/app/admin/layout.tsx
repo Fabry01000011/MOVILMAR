@@ -2,7 +2,7 @@ import { ExternalLink, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { Logo } from "@/components/brand/logo";
+import { Logo, LogoMark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { AdminNav } from "@/features/admin/components/admin-nav";
@@ -25,8 +25,13 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-1 flex-col">
       <header className="bg-background/95 sticky top-0 z-20 border-b backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-          <Link href="/admin" className="flex items-center gap-3">
-            <Logo className="[&_span]:text-xl" />
+          <Link
+            href="/admin"
+            aria-label="Movilmar, inicio del panel"
+            className="flex items-center gap-3"
+          >
+            <LogoMark className="size-7 sm:hidden" />
+            <Logo className="hidden h-7 sm:block" />
             <span className="bg-secondary text-secondary-foreground rounded-md px-2 py-0.5 text-xs font-semibold">
               Panel
             </span>

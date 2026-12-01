@@ -1,49 +1,88 @@
 import { cn } from "@/lib/utils";
+import { HORIZONTAL, MARK, STACKED, WORDMARK } from "./logo-paths";
 
-type LogoProps = {
-  className?: string;
-  /** Hide the wordmark and render only the icon (e.g. compact headers). */
-  iconOnly?: boolean;
-};
+/*
+ * Official Movilmar logo, traced from the brand files in docs/brand.
+ * Navy pieces use --logo-ink (navy in light mode, near-white in dark mode so
+ * they stay visible on the navy background); blue pieces use --primary.
+ */
 
+function Pieces({
+  paths,
+  x = 0,
+  y = 0,
+  scale = 1,
+}: {
+  paths: { ink: string; blue: string };
+  x?: number;
+  y?: number;
+  scale?: number;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path className="fill-logo-ink" fillRule="evenodd" d={paths.ink} />
+      <path className="fill-primary" fillRule="evenodd" d={paths.blue} />
+    </g>
+  );
+}
+
+/** The icon alone (favicon-style). Decorative: pair it with visible text or a label. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox={`0 0 ${MARK.width} ${MARK.height}`}
       aria-hidden="true"
+      focusable="false"
       className={cn("size-9 shrink-0", className)}
     >
-      <rect width="40" height="40" rx="11" className="fill-primary" />
-      <path
-        d="M10.5 26V13.5L20 22l9.5-8.5V26"
-        fill="none"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-primary-foreground"
-      />
-      <path
-        d="M9 32.5c3.7-2.6 7.3-2.6 11 0s7.3 2.6 11 0"
-        fill="none"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        className="stroke-brand-tide"
-      />
+      <Pieces paths={MARK} />
     </svg>
   );
 }
 
-export function Logo({ className, iconOnly = false }: LogoProps) {
+type LogoProps = {
+  className?: string;
+  /**
+   * "horizontal" for headers, "stacked" reproduces the official layout and
+   * "wordmark" (text only) fits narrow phone headers.
+   */
+  variant?: "horizontal" | "stacked" | "wordmark";
+};
+
+export function Logo({ className, variant = "horizontal" }: LogoProps) {
+  if (variant === "wordmark") {
+    return (
+      <svg
+        viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
+        role="img"
+        aria-label="Movilmar"
+        focusable="false"
+        className={cn("h-5 w-auto shrink-0", className)}
+      >
+        <Pieces paths={WORDMARK} />
+      </svg>
+    );
+  }
+  const layout = variant === "stacked" ? STACKED : HORIZONTAL;
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark />
-      {iconOnly ? (
-        <span className="sr-only">Movilmar</span>
-      ) : (
-        <span className="font-display text-primary text-2xl leading-none font-extrabold tracking-tight">
-          Movilmar
-        </span>
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      role="img"
+      aria-label="Movilmar"
+      focusable="false"
+      className={cn(
+        variant === "stacked" ? "h-20" : "h-8",
+        "w-auto shrink-0",
+        className,
       )}
-    </span>
+    >
+      <Pieces
+        paths={MARK}
+        x={layout.mark.x}
+        y={layout.mark.y}
+        scale={layout.mark.scale}
+      />
+      <Pieces paths={WORDMARK} x={layout.word.x} y={layout.word.y} />
+    </svg>
   );
 }

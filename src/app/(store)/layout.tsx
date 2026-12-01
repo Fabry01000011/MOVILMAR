@@ -22,7 +22,9 @@ export default function StoreLayout({ children }: LayoutProps<"/">) {
             aria-label="Movilmar, ir al inicio"
             className="shrink-0"
           >
-            <Logo />
+            {/* Phones get the wordmark alone so the header icons fit at 360px. */}
+            <Logo variant="wordmark" className="h-[18px] sm:hidden" />
+            <Logo className="hidden sm:block" />
           </Link>
           {/* Plain GET form: works without JavaScript and lands on a shareable URL. */}
           <form
