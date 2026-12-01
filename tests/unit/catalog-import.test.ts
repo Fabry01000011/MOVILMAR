@@ -162,4 +162,25 @@ describe("buildImportPlan", () => {
     ];
     expect(buildImportPlan(rows).errors[0]!.message).toContain("Máximo 3000");
   });
+
+  it("reads an optional subcategory and requires its category", () => {
+    const plan = buildImportPlan([
+      ["producto", "categoria", "subcategoría", "sku", "precio", "stock"],
+      ["Tira led", "Electricidad", "Iluminación", "A-1", "1000", "1"],
+      ["Arena", "", "", "A-2", "1000", "1"],
+      ["Huérfana", "", "Sola", "A-3", "1000", "1"],
+    ]);
+    expect(
+      plan.products.map((p) => [p.name, p.category, p.subcategory]),
+    ).toEqual([
+      ["Tira led", "Electricidad", "Iluminación"],
+      ["Arena", null, null],
+    ]);
+    expect(plan.errors).toEqual([
+      {
+        line: 4,
+        message: "Indicá la categoría a la que pertenece la subcategoría.",
+      },
+    ]);
+  });
 });

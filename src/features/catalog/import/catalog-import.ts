@@ -15,6 +15,7 @@ const COLUMN_ALIASES = {
   name: ["producto", "nombre", "titulo"],
   slug: ["url", "slug", "direccion web"],
   category: ["categoria"],
+  subcategory: ["subcategoria"],
   brand: ["marca"],
   description: ["descripcion"],
   option1Name: ["opcion1 nombre", "opcion 1 nombre", "opcion1"],
@@ -38,6 +39,7 @@ export const TEMPLATE: string[][] = [
     "producto",
     "url",
     "categoria",
+    "subcategoria",
     "marca",
     "descripcion",
     "opcion1_nombre",
@@ -55,6 +57,7 @@ export const TEMPLATE: string[][] = [
     "Funda de silicona iPhone 15",
     "",
     "Fundas",
+    "Silicone case",
     "Movilmar",
     "Interior de microfibra.",
     "Color",
@@ -72,6 +75,7 @@ export const TEMPLATE: string[][] = [
     "Funda de silicona iPhone 15",
     "",
     "Fundas",
+    "Silicone case",
     "",
     "",
     "Color",
@@ -89,6 +93,7 @@ export const TEMPLATE: string[][] = [
     "Cargador USB-C 20W",
     "",
     "Cargadores",
+    "",
     "Movilmar",
     "Carga rápida.",
     "",
@@ -125,6 +130,8 @@ export type ImportProduct = {
   slug: string;
   name: string;
   category: string | null;
+  /** Optional second level under `category` (created if missing). */
+  subcategory: string | null;
   brand: string | null;
   description: string | null;
   option_names: [string | null, string | null, string | null];
@@ -287,6 +294,10 @@ export function buildImportPlan(table: string[][]): ImportPlan {
 
     const category = cell(row, "category");
     if (category.length > 80) fail("La categoría supera 80 caracteres.");
+    const subcategory = cell(row, "subcategory");
+    if (subcategory.length > 80) fail("La subcategoría supera 80 caracteres.");
+    if (subcategory && !category)
+      fail("Indicá la categoría a la que pertenece la subcategoría.");
     const brand = cell(row, "brand");
     if (brand.length > 80) fail("La marca supera 80 caracteres.");
     const description = cell(row, "description");
@@ -304,6 +315,7 @@ export function buildImportPlan(table: string[][]): ImportPlan {
         slug,
         name,
         category: category || null,
+        subcategory: subcategory || null,
         brand: brand || null,
         description: description || null,
         option_names: names,
@@ -331,11 +343,16 @@ export function buildImportPlan(table: string[][]): ImportPlan {
         fail(
           `Otra categoría que la línea ${product.firstLine} del mismo producto.`,
         );
+      if (!same(product.subcategory, subcategory))
+        fail(
+          `Otra subcategoría que la línea ${product.firstLine} del mismo producto.`,
+        );
       if (!same(product.brand, brand))
         fail(
           `Otra marca que la línea ${product.firstLine} del mismo producto.`,
         );
       product.category ??= category || null;
+      product.subcategory ??= subcategory || null;
       product.brand ??= brand || null;
       product.description ??= description || null;
       if (isActive !== "invalid") product.is_active ??= isActive;

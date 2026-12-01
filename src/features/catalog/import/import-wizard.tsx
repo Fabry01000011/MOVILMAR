@@ -239,7 +239,13 @@ export function ImportWizard() {
                               /producto/{p.slug}
                             </span>
                           </td>
-                          <td className="px-3 py-2">{p.category ?? "—"}</td>
+                          <td className="px-3 py-2">
+                            {p.category
+                              ? [p.category, p.subcategory]
+                                  .filter(Boolean)
+                                  .join(" › ")
+                              : "—"}
+                          </td>
                           <td className="px-3 py-2 tabular-nums">
                             {p.variants.length}
                           </td>

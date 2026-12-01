@@ -123,12 +123,26 @@ export async function exportCatalog(): Promise<string[][]> {
     .from("products")
     .select(
       `name, slug, brand, description, option1_name, option2_name, option3_name, is_active, is_featured,
-       category:categories ( name ),
+       category_id,
        variants:product_variants ( sku, option1_value, option2_value, option3_value,
          price_ars_cents, sale_price_ars_cents, stock_on_hand, position )`,
     )
     .order("name");
   if (error) throw new Error(`export failed: ${error.message}`);
+
+  // Categories separately (a handful of rows): a subcategory exports as
+  // "Parent" + "Child" so the file re-imports in place.
+  const { data: cats, error: catError } = await supabase
+    .from("categories")
+    .select("id, name, parent_id");
+  if (catError) throw new Error(`export failed: ${catError.message}`);
+  const byId = new Map(cats.map((c) => [c.id, c]));
+  const categoryColumns = (id: string | null): [string, string] => {
+    const c = id ? byId.get(id) : undefined;
+    if (!c) return ["", ""];
+    const parent = c.parent_id ? byId.get(c.parent_id) : undefined;
+    return parent ? [parent.name, c.name] : [c.name, ""];
+  };
 
   const pesos = (cents: number | null) =>
     cents === null
@@ -140,6 +154,7 @@ export async function exportCatalog(): Promise<string[][]> {
     "producto",
     "url",
     "categoria",
+    "subcategoria",
     "marca",
     "descripcion",
     "opcion1_nombre",
@@ -161,7 +176,7 @@ export async function exportCatalog(): Promise<string[][]> {
       .map((v) => [
         p.name,
         p.slug,
-        p.category?.name ?? "",
+        ...categoryColumns(p.category_id),
         p.brand ?? "",
         p.description ?? "",
         p.option1_name ?? "",
