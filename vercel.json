@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["gru1"]
+  "regions": ["gru1"],
+  "schedules": {
+    "reconcile-payments": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/reconcile",
+      "requestMethod": "GET"
+    }
+  }
 }
