@@ -815,6 +815,27 @@ export type Database = {
           },
         ]
       }
+      rate_limit_counters: {
+        Row: {
+          bucket: string
+          hits: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          bucket: string
+          hits?: number
+          key: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       store_settings: {
         Row: {
           address_line: string
@@ -1025,6 +1046,15 @@ export type Database = {
       }
       expire_stale_reservations: { Args: never; Returns: number }
       is_admin: { Args: never; Returns: boolean }
+      rate_limit_hit: {
+        Args: {
+          p_bucket: string
+          p_key: string
+          p_max: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       payments_apply_mercadopago: {
         Args: {
           p_amount_cents: number

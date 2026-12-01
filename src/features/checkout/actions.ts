@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -14,6 +15,7 @@ import {
 } from "@/features/notifications/send";
 import { getStoreSettings } from "@/features/settings/queries";
 import { resolveSiteUrl } from "@/lib/env";
+import { withinRateLimits, type RateLimit } from "@/lib/rate-limit";
 import {
   createPreference,
   isMercadoPagoConfigured,
@@ -24,6 +26,16 @@ import { checkoutOptions } from "./options";
 import { newOrderToken, rememberOrder } from "./order-access";
 import { loadOrderForViewer } from "./order-view";
 import { checkoutInputSchema, shippingAddress } from "./schema";
+
+/**
+ * Orders per client IP. Generous for real shoppers (mobile carriers share
+ * IPs), tight enough that nobody can keep the catalog reserved with fake
+ * orders. Checked only when the order is otherwise valid.
+ */
+const CHECKOUT_LIMITS: readonly RateLimit[] = [
+  { bucket: "checkout-10m", max: 10, windowSeconds: 600 },
+  { bucket: "checkout-day", max: 30, windowSeconds: 86_400 },
+];
 
 export type CheckoutResult = {
   ok: false;
@@ -66,6 +78,14 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
   const lines = await readCartLines();
   if (lines.length === 0)
     return { ok: false, message: "Tu carrito está vacío." };
+
+  if (!(await withinRateLimits(await headers(), CHECKOUT_LIMITS))) {
+    return {
+      ok: false,
+      message:
+        "Hiciste muchos pedidos seguidos. Esperá unos minutos o escribinos por WhatsApp.",
+    };
+  }
 
   const user = await getSessionUser();
   const { token, hash } = newOrderToken();
