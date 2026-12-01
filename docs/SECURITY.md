@@ -26,6 +26,21 @@ Si una capa falla, las otras siguen protegiendo los datos.
 `src/lib/env.server.ts` importa `server-only`: importarlo desde un Client
 Component rompe el build.
 
+## Pruebas automáticas de permisos
+
+- `tests/db/security.test.sql` compara los permisos reales de la base contra
+  listas explícitas: funciones `SECURITY DEFINER`, funciones que puede llamar
+  un visitante, tablas que se pueden leer o escribir y columnas editables de
+  `orders` y `profiles`. Si una migración abre algo nuevo, el test falla hasta
+  que se revise y se agregue a la lista a propósito. Además intenta escalar
+  privilegios como cliente y como visitante (rol admin, precios, estados de
+  pedido, datos bancarios, pedidos y direcciones ajenas, fotos).
+- `tests/unit/server-action-auth.test.ts` exige que cada server action del
+  panel empiece con `requireAdmin()` (y las de «Mi cuenta» con
+  `requireUser()`). Un archivo `"use server"` nuevo falla hasta clasificarlo.
+- `tests/e2e/security.spec.ts` verifica los headers y que el endpoint de
+  conciliación rechace llamadas sin `CRON_SECRET`.
+
 ## Pedidos de invitados
 
 Cada pedido tiene un token aleatorio de 32 bytes que se envía al comprador.
@@ -41,7 +56,11 @@ servidor, para correos **verificados** de la cuenta.
 - [ ] Rate limiting en checkout, login y webhook (evitar que alguien
       bloquee stock con pedidos falsos).
 - [ ] MFA en la cuenta del administrador.
-- [ ] Headers de seguridad (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`).
+- [x] Headers de seguridad: `X-Frame-Options`, CSP `frame-ancestors`/`base-uri`/
+      `object-src`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`
+      (`next.config.ts`). Sin CSP de scripts: exige nonce por request y
+      obligaría a renderizar todo dinámico. HSTS lo agrega Vercel en sus
+      dominios; revisarlo al conectar el dominio propio.
 - [ ] Revisar textos legales: privacidad (Ley 25.326), botón de arrepentimiento,
       términos y condiciones, política de cambios. _No es asesoramiento legal._
 - [ ] Backups y prueba de restauración.
