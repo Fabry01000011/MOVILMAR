@@ -90,8 +90,11 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 ## Abierto / a confirmar
 
 - Catálogo de demostración cargado en producción (productos `demo-*`, SKU
-  `DEMO-*`). Borrar con `supabase/seed/remove_demo_catalog.sql` antes de cargar
-  el catálogo real.
+  `DEMO-*`) con pedidos y movimientos de prueba: `remove_demo_catalog.sql` se
+  cancela mientras existan. Decidir cómo limpiar los datos de prueba antes del
+  lanzamiento.
+- Catálogo real: conversor de NEX listo (`docs/IMPORT_NEXTAR.md`); falta
+  importarlo desde el panel.
 
 - GitHub Actions bloqueado por un problema de facturación de la cuenta de
   GitHub: el CI y el workflow de migraciones no corren hasta resolverlo.

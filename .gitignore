@@ -46,3 +46,8 @@ next-env.d.ts
 # local tooling
 /test-results/
 /playwright-report/
+
+# Client exports (personal and commercial data): never commit
+*.xls
+*.xlsx
+/scripts/import/*.csv
