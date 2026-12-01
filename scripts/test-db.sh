@@ -46,5 +46,16 @@ for test_file in "$ROOT"/tests/db/*.test.sql; do
   fi
 done
 
+# Concurrency tests open many sessions at once, so they run as shell scripts
+# against committed data (after the transactional SQL tests above).
+export PGHOST="$WORKDIR" PGPORT="$PORT" PGUSER=postgres PGDATABASE=movilmar_test
+for test_script in "$ROOT"/tests/db/*.concurrency.sh; do
+  [ -e "$test_script" ] || continue
+  echo "test   $(basename "$test_script")"
+  if ! bash "$test_script"; then
+    status=1
+  fi
+done
+
 if [ "$status" -eq 0 ]; then echo "db tests passed"; else echo "db tests FAILED"; fi
 exit "$status"
