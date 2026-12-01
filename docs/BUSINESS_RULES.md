@@ -36,6 +36,15 @@ los dos está mal: se corrige y se deja registro en `docs/DECISIONS.md`.
   garantiza un trigger. Borrar una categoría deja sus productos «Sin
   categoría»; no se puede borrar si tiene subcategorías.
 
+## Cuentas
+
+- **Cliente:** compra, ve sus pedidos y guarda sus datos y direcciones.
+- **Administrador:** gestiona la tienda desde el panel y **no puede comprar**
+  con esa cuenta (la tienda oculta el checkout, el servidor lo rechaza y la
+  base también). Para comprar, cerrar sesión y comprar como invitado o con
+  una cuenta de cliente. Su «Mi cuenta» muestra solo el acceso al panel y las
+  opciones de cuenta.
+
 ## Medios de pago
 
 | Medio                       | Entregas permitidas         | Confirmación del pago              | Reserva de stock (default) |

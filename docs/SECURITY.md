@@ -33,6 +33,14 @@ El rol se otorga solo desde la base (nunca desde la app). Las invitaciones
 por Supabase Auth y son de un solo uso; ver `DATABASE_SCHEMA.md`. No
 desactivar «Confirm email» en Supabase mientras haya invitaciones pendientes.
 
+## Consultas «de mi cuenta»
+
+RLS permite al admin leer perfiles, direcciones y pedidos de todos los
+clientes (para el panel). Por eso toda consulta de «mis datos» filtra
+explícitamente por el usuario de la sesión, sin depender solo de RLS
+(`tests/unit/user-scoped-queries.test.ts`). Las escrituras ya eran seguras:
+las políticas de modificación son siempre «solo lo propio».
+
 ## Pruebas automáticas de permisos
 
 - `tests/db/security.test.sql` compara los permisos reales de la base contra
