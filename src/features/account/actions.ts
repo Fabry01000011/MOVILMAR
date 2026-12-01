@@ -74,7 +74,8 @@ export async function saveAddress(input: unknown): Promise<AccountResult> {
   } else {
     const { count } = await supabase
       .from("addresses")
-      .select("id", { count: "exact", head: true });
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
     if ((count ?? 0) >= MAX_ADDRESSES)
       return {
         ok: false,

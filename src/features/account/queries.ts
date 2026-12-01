@@ -6,13 +6,18 @@ import type {
 } from "@/features/orders/status";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/** Every read runs with the customer's session: RLS returns only their rows. */
+/*
+ * Every read filters by the signed-in user explicitly. RLS alone is not
+ * enough here: admins may read every customer's rows (for the panel), so an
+ * unfiltered "my profile" query would return someone else's data for them.
+ */
 
-export async function getMyProfile() {
+export async function getMyProfile(userId: string) {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("profiles")
     .select("first_name, last_name, phone")
+    .eq("id", userId)
     .maybeSingle();
   return {
     firstName: data?.first_name ?? "",
@@ -32,13 +37,14 @@ export type MyOrder = {
   units: number;
 };
 
-export async function listMyOrders(): Promise<MyOrder[]> {
+export async function listMyOrders(userId: string): Promise<MyOrder[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("orders")
     .select(
       "id, order_number, created_at, order_status, payment_status, payment_method, total_ars_cents, items:order_items ( quantity )",
     )
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error(`my orders failed: ${error.message}`);
@@ -69,11 +75,12 @@ export type MyAddress = {
   isDefault: boolean;
 };
 
-export async function listMyAddresses(): Promise<MyAddress[]> {
+export async function listMyAddresses(userId: string): Promise<MyAddress[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("addresses")
     .select("*")
+    .eq("user_id", userId)
     .order("is_default", { ascending: false })
     .order("created_at");
   if (error) throw new Error(`my addresses failed: ${error.message}`);
