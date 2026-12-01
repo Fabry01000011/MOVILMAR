@@ -1,10 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   syncOrderPayments,
   syncPaymentById,
 } from "@/features/payments/mercadopago-sync";
 import { processEmailOutbox } from "@/features/notifications/send";
+import { isAuthorizedBearer } from "@/lib/bearer";
 import { getServerEnv } from "@/lib/env.server";
 import { isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { createSupabaseSecretClient } from "@/lib/supabase/admin";
@@ -18,19 +18,11 @@ import { createSupabaseSecretClient } from "@/lib/supabase/admin";
  */
 export const maxDuration = 60;
 
-function authorized(request: NextRequest, secret: string | undefined): boolean {
-  if (!secret) return false;
-  const header = request.headers.get("authorization") ?? "";
-  const expected = Buffer.from(`Bearer ${secret}`);
-  const received = Buffer.from(header);
-  return (
-    received.length === expected.length && timingSafeEqual(received, expected)
-  );
-}
-
 export async function GET(request: NextRequest) {
   const env = getServerEnv();
-  if (!authorized(request, env.CRON_SECRET))
+  if (
+    !isAuthorizedBearer(request.headers.get("authorization"), env.CRON_SECRET)
+  )
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const supabase = createSupabaseSecretClient();
