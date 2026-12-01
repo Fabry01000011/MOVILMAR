@@ -1,26 +1,41 @@
 # Marca — Movilmar (rebranding 2026)
 
-## Concepto
+## Logo oficial
 
-"Movil" (tecnología, movimiento) + "mar" (fluidez, cercanía con el puerto
-de Buenos Aires). El isotipo es una **M** sobre una **ola**: tecnología que
-fluye.
+Isotipo de dos piezas redondeadas superpuestas (azul y azul marino) y
+logotipo «Movilmar» en itálica pesada: «Movil» en azul marino y «mar» en azul.
 
-## Logo
+| Archivo                                             | Uso                                                 |
+| --------------------------------------------------- | --------------------------------------------------- |
+| `docs/brand/originales/`                            | Archivos originales entregados (raster)             |
+| `docs/brand/movilmar-logo.svg`                      | Versión oficial apilada, vectorial                  |
+| `docs/brand/movilmar-logo-horizontal.svg`           | Isotipo a la izquierda: headers, firmas             |
+| `docs/brand/*-negativo.svg`                         | Sobre fondos oscuros (marino → blanco)              |
+| `docs/brand/movilmar-isotipo.svg`                   | Ícono solo                                          |
+| `src/components/brand/logo.tsx`                     | `<Logo />` (horizontal o `stacked`), `<LogoMark />` |
+| `src/app/icon.svg`, `favicon.ico`, `apple-icon.png` | Ícono de pestaña y de pantalla de inicio            |
+| `src/app/opengraph-image.png`                       | Vista previa al compartir (WhatsApp, redes)         |
+| `public/brand/movilmar-logo-email.png`              | Encabezado de los correos                           |
 
-- Isotipo: cuadrado redondeado azul con la M en blanco y una ola en cian.
-- Logotipo: "Movilmar" en **Sora ExtraBold**, en azul Movilmar.
-- Componente: `src/components/brand/logo.tsx` (`<Logo />`, `<LogoMark />`).
-- Tamaño mínimo del isotipo: 24 px.
+Los SVG se obtuvieron vectorizando el archivo compacto oficial (difiere en
+menos del 0,5 % de los píxeles, solo en bordes). La versión horizontal arma
+las mismas piezas en otra disposición: confirmar con el comercio si tiene una
+versión horizontal propia.
+
+- En modo oscuro las piezas azul marino pasan a casi blanco (el marino no se
+  ve sobre el fondo oscuro) y el azul se aclara.
+- Tamaño mínimo: isotipo 16 px (favicon); logo horizontal 24 px de alto.
+- No deformar, no cambiar los colores fuera de las variantes de arriba, no
+  agregar sombras ni contornos.
 
 ## Color
 
-| Token                     | Uso                                  | Claro                  | Oscuro                 |
-| ------------------------- | ------------------------------------ | ---------------------- | ---------------------- |
-| `primary` (Azul Movilmar) | Marca, acciones principales, links   | `oklch(0.52 0.22 262)` | `oklch(0.68 0.17 258)` |
-| `brand-tide` (Marea)      | Detalle de la ola, acentos puntuales | `oklch(0.76 0.13 212)` | `oklch(0.80 0.12 210)` |
-| `sale` (Oferta)           | **Solo** precios promocionales       | `oklch(0.60 0.20 30)`  | `oklch(0.70 0.17 32)`  |
-| `background`              | Fondo                                | blanco azulado         | azul marino profundo   |
+| Token                     | Uso                               | Claro                 | Oscuro                 |
+| ------------------------- | --------------------------------- | --------------------- | ---------------------- |
+| `primary` (Azul Movilmar) | Logo, acciones principales, links | `#005ae6`             | `oklch(0.68 0.17 258)` |
+| `logo-ink` (Azul marino)  | Piezas oscuras del logo           | `#062a6f`             | casi blanco            |
+| `sale` (Oferta)           | **Solo** precios promocionales    | `oklch(0.60 0.20 30)` | `oklch(0.70 0.17 32)`  |
+| `background`              | Fondo                             | blanco azulado        | azul marino profundo   |
 
 El modo oscuro usa azul marino en lugar de negro puro, para que la marca
 siga siendo reconocible. El tema sigue la preferencia del sistema y se
