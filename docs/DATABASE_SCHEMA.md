@@ -76,12 +76,26 @@ por la API de Supabase.
 Orden de bloqueo: fila del pedido primero, después las variantes ordenadas
 por `id`. Así se evitan deadlocks entre checkouts y webhooks simultáneos.
 
-## Primer administrador
+## Administradores
 
-Después de que el administrador se registre en la tienda, en el SQL editor
-de Supabase:
+**Invitación (recomendado, sirve antes de que exista la cuenta).** En el SQL
+editor de Supabase:
+
+```sql
+insert into app_private.admin_invites (email) values ('correo@ejemplo.com');
+```
+
+Cuando esa persona se registra **y confirma el correo** (enlace de
+verificación o ingreso con Google), recibe el rol de admin, la invitación se
+consume y queda registrado en `admin_audit_log`. Requiere que «Confirm email»
+siga activado en Supabase Auth: sin esa verificación, cualquiera podría
+registrar el correo invitado antes que su dueño.
+
+**Cuenta ya existente:**
 
 ```sql
 insert into public.user_roles (user_id, role)
-select id, 'admin' from auth.users where email = '<correo-del-admin>';
+select id, 'admin' from auth.users where email = 'correo@ejemplo.com';
 ```
+
+**Quitar el rol:** `delete from public.user_roles where user_id = '<id>';`

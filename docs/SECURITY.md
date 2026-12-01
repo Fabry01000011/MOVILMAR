@@ -26,6 +26,13 @@ Si una capa falla, las otras siguen protegiendo los datos.
 `src/lib/env.server.ts` importa `server-only`: importarlo desde un Client
 Component rompe el build.
 
+## Administradores
+
+El rol se otorga solo desde la base (nunca desde la app). Las invitaciones
+(`app_private.admin_invites`) se aplican únicamente a correos **confirmados**
+por Supabase Auth y son de un solo uso; ver `DATABASE_SCHEMA.md`. No
+desactivar «Confirm email» en Supabase mientras haya invitaciones pendientes.
+
 ## Pruebas automáticas de permisos
 
 - `tests/db/security.test.sql` compara los permisos reales de la base contra
