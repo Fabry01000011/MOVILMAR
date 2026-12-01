@@ -38,5 +38,16 @@ export function checkoutOptions(s: StoreSettings): CheckoutOptions {
   }
   if (s.cashOnPickupEnabled && s.pickupEnabled) payment.push("cash_on_pickup");
 
-  return { delivery, payment, missing };
+  // Cash is pickup-only: without another method, shipping could not be paid.
+  const canPayShipping = payment.some((p) => p !== "cash_on_pickup");
+  const offeredDelivery = canPayShipping
+    ? delivery
+    : delivery.filter((d) => d !== "shipping");
+  if (delivery.includes("shipping") && !canPayShipping) {
+    missing.push(
+      "Envío: se habilita cuando haya Mercado Pago o transferencia.",
+    );
+  }
+
+  return { delivery: offeredDelivery, payment, missing };
 }
