@@ -4,7 +4,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { CartItems } from "@/features/cart/components/cart-items";
+import { isCurrentUserAdmin } from "@/features/auth/session";
 import { getCartView } from "@/features/cart/queries";
+import { AdminCheckoutNotice } from "@/features/checkout/components/admin-checkout-notice";
 import { formatArs } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -26,7 +28,10 @@ export default function CartPage() {
 }
 
 async function Cart() {
-  const cart = await getCartView();
+  const [cart, isAdmin] = await Promise.all([
+    getCartView(),
+    isCurrentUserAdmin(),
+  ]);
 
   if (cart.items.length === 0) {
     return (
@@ -84,7 +89,9 @@ async function Cart() {
           Retiro sin cargo en el local. Si elegís envío, se coordina por
           WhatsApp y se paga aparte según la tarifa de Uber Envíos.
         </p>
-        {cart.canCheckout ? (
+        {isAdmin ? (
+          <AdminCheckoutNotice />
+        ) : cart.canCheckout ? (
           <Button asChild size="lg">
             <Link href="/checkout">
               Continuar compra <ArrowRight aria-hidden="true" />

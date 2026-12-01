@@ -11,11 +11,14 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   getDashboardSummary,
   type DashboardSummary,
 } from "@/features/admin/dashboard";
+import { checkoutOptions } from "@/features/checkout/options";
+import { getStoreSettings } from "@/features/settings/queries";
 import { formatArs } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -30,10 +33,50 @@ export default function AdminHomePage() {
           Lo que necesita tu atención hoy.
         </p>
       </div>
+      <Suspense fallback={null}>
+        <CheckoutReadiness />
+      </Suspense>
       <Suspense fallback={<DashboardSkeleton />}>
         <Dashboard />
       </Suspense>
     </section>
+  );
+}
+
+/** What the store still needs before customers can pay or receive orders. */
+async function CheckoutReadiness() {
+  // Per request: it reflects the current settings, never a build-time copy.
+  await connection();
+  const settings = await getStoreSettings().catch(() => null);
+  if (!settings) return null; // the dashboard below still renders
+  const options = checkoutOptions(settings);
+  if (options.missing.length === 0) return null;
+  const closed = options.payment.length === 0 || options.delivery.length === 0;
+  return (
+    <div
+      role="status"
+      className="border-sale/40 bg-sale/5 grid gap-2 rounded-xl border p-4 text-sm"
+    >
+      <p className="flex items-center gap-2 font-semibold">
+        <AlertTriangle className="text-sale size-4" aria-hidden="true" />
+        {closed
+          ? "La compra online todavía no está habilitada para tus clientes."
+          : "Hay medios de pago o entrega activados que todavía no funcionan."}
+      </p>
+      <ul className="grid gap-1 pl-6">
+        {options.missing.map((m) => (
+          <li key={m} className="list-disc">
+            {m}
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/admin/configuracion"
+        className="text-primary inline-flex min-h-11 w-fit items-center gap-1 font-medium hover:underline"
+      >
+        Ir a Configuración <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 

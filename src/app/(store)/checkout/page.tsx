@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getSessionUser, isCurrentUserAdmin } from "@/features/auth/session";
 import { getCartView } from "@/features/cart/queries";
+import { AdminCheckoutNotice } from "@/features/checkout/components/admin-checkout-notice";
 import { CheckoutForm } from "@/features/checkout/components/checkout-form";
 import { checkoutOptions } from "@/features/checkout/options";
 import { getStoreSettings } from "@/features/settings/queries";
@@ -38,12 +39,13 @@ async function buyerDefaults() {
       .select("first_name, last_name, phone")
       .eq("id", user.id)
       .maybeSingle(),
-    // RLS: only the buyer's own addresses are visible.
+    // Filter by user explicitly: RLS lets admins read every address.
     supabase
       .from("addresses")
       .select(
         "street, street_number, floor_apartment, city, postal_code, notes",
       )
+      .eq("user_id", user.id)
       .eq("is_default", true)
       .maybeSingle(),
   ]);
@@ -77,6 +79,8 @@ async function Checkout() {
   const options = checkoutOptions(settings);
   const address = `${settings.addressLine}, ${settings.city}`;
 
+  if (isAdmin) return <AdminCheckoutNotice />;
+
   if (options.payment.length === 0 || options.delivery.length === 0) {
     return (
       <div className="grid gap-3 rounded-xl border border-dashed p-8 text-center">
@@ -86,13 +90,6 @@ async function Checkout() {
         <p className="text-muted-foreground text-sm">
           Mientras tanto podés consultarnos o comprar en el local: {address}.
         </p>
-        {isAdmin && options.missing.length > 0 ? (
-          <ul className="text-sale mx-auto grid max-w-md gap-1 text-left text-sm">
-            {options.missing.map((m) => (
-              <li key={m}>• {m}</li>
-            ))}
-          </ul>
-        ) : null}
       </div>
     );
   }

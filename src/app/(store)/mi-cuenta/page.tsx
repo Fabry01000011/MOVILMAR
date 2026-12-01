@@ -35,37 +35,59 @@ async function AccountContent({ searchParams }: PageProps<"/mi-cuenta">) {
     searchParams,
     isCurrentUserAdmin(),
   ]);
-  const [profile, orders, addresses] = await Promise.all([
-    getMyProfile(),
-    listMyOrders(),
-    listMyAddresses(),
-  ]);
   const passwordUpdated = params.contrasena === "actualizada";
-  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+  const passwordMessage = (
+    <FormMessage
+      status={passwordUpdated ? "success" : "idle"}
+      message={
+        passwordUpdated
+          ? "Tu contraseña se actualizó correctamente."
+          : undefined
+      }
+    />
+  );
 
-  return (
-    <div className="grid gap-6">
-      <FormMessage
-        status={passwordUpdated ? "success" : "idle"}
-        message={
-          passwordUpdated
-            ? "Tu contraseña se actualizó correctamente."
-            : undefined
-        }
-      />
-      <p className="text-muted-foreground">
-        Hola{profile.firstName ? `, ${profile.firstName}` : ""}. Ingresaste como{" "}
-        <span className="text-foreground font-medium">{user.email}</span>.
-      </p>
-
-      {isAdmin ? (
+  // The admin account manages the store and does not buy: no orders, profile
+  // or addresses here (customers' data lives in the panel).
+  if (isAdmin) {
+    return (
+      <div className="grid gap-6">
+        {passwordMessage}
+        <p className="text-muted-foreground">
+          Ingresaste como{" "}
+          <span className="text-foreground font-medium">{user.email}</span>, con
+          la cuenta de administración de la tienda.
+        </p>
         <Button asChild size="lg" className="w-full sm:w-fit">
           <Link href="/admin">
             <ShieldCheck aria-hidden="true" />
             Administrar tienda
           </Link>
         </Button>
-      ) : null}
+        <p className="text-muted-foreground text-sm">
+          Los pedidos, clientes y la configuración se gestionan desde el panel.
+          Esta cuenta no puede hacer compras: para comprar, cerrá sesión y
+          comprá como invitado o con una cuenta de cliente.
+        </p>
+        <AccountActions />
+      </div>
+    );
+  }
+
+  const [profile, orders, addresses] = await Promise.all([
+    getMyProfile(user.id),
+    listMyOrders(user.id),
+    listMyAddresses(user.id),
+  ]);
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+
+  return (
+    <div className="grid gap-6">
+      {passwordMessage}
+      <p className="text-muted-foreground">
+        Hola{profile.firstName ? `, ${profile.firstName}` : ""}. Ingresaste como{" "}
+        <span className="text-foreground font-medium">{user.email}</span>.
+      </p>
 
       <Card title="Mis pedidos">
         {orders.length === 0 ? (
@@ -125,21 +147,27 @@ async function AccountContent({ searchParams }: PageProps<"/mi-cuenta">) {
         />
       </Card>
 
-      <Card title="Cuenta">
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link href="/recuperar-contrasena">
-              <KeyRound aria-hidden="true" /> Cambiar contraseña
-            </Link>
-          </Button>
-          <form action={signOut}>
-            <Button type="submit" variant="outline">
-              Cerrar sesión
-            </Button>
-          </form>
-        </div>
-      </Card>
+      <AccountActions />
     </div>
+  );
+}
+
+function AccountActions() {
+  return (
+    <Card title="Cuenta">
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="outline">
+          <Link href="/recuperar-contrasena">
+            <KeyRound aria-hidden="true" /> Cambiar contraseña
+          </Link>
+        </Button>
+        <form action={signOut}>
+          <Button type="submit" variant="outline">
+            Cerrar sesión
+          </Button>
+        </form>
+      </div>
+    </Card>
   );
 }
 

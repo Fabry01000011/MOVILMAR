@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/features/auth/session";
+import { getSessionUser, isCurrentUserAdmin } from "@/features/auth/session";
 import { readCartLines, clearCart } from "@/features/cart/store";
 import { fieldErrors } from "@/features/catalog/admin/product-schema";
 import { CATALOG_TAGS } from "@/features/catalog/queries";
@@ -22,6 +22,7 @@ import {
   MercadoPagoError,
 } from "@/lib/mercadopago";
 import { createSupabaseSecretClient } from "@/lib/supabase/admin";
+import { ADMIN_CANNOT_BUY } from "./components/admin-checkout-notice";
 import { checkoutOptions } from "./options";
 import { newOrderToken, rememberOrder } from "./order-access";
 import { loadOrderForViewer } from "./order-view";
@@ -58,6 +59,10 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
     };
   }
   const c = parsed.data;
+
+  // Staff accounts manage the store; the database refuses their orders too.
+  if (await isCurrentUserAdmin())
+    return { ok: false, message: ADMIN_CANNOT_BUY };
 
   const options = checkoutOptions(await getStoreSettings());
   if (!options.delivery.includes(c.delivery)) {
@@ -123,6 +128,9 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
         ok: false,
         message: `Mientras completabas los datos cambió el stock${sku ? ` (${sku})` : ""}. Revisá el carrito y volvé a intentar.`,
       };
+    }
+    if (m.includes("admin accounts cannot place orders")) {
+      return { ok: false, message: ADMIN_CANNOT_BUY };
     }
     console.error("checkout_create_order failed", {
       code: error?.code,
