@@ -91,8 +91,8 @@ export default function HomePage() {
             <span className="text-primary">online</span>.
           </h1>
           <p className="text-muted-foreground max-w-xl text-lg">
-            Explorá el catálogo de Movilmar y retirá en nuestro local de CABA.
-            Muy pronto vas a poder comprar directamente desde acá.
+            Comprá online y retirá en nuestro local de CABA, o coordinamos el
+            envío por WhatsApp.
           </p>
           <Button asChild size="lg">
             <Link href="/catalogo">
