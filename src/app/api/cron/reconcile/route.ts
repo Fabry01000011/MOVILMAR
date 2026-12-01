@@ -4,6 +4,7 @@ import {
   syncOrderPayments,
   syncPaymentById,
 } from "@/features/payments/mercadopago-sync";
+import { processEmailOutbox } from "@/features/notifications/send";
 import { getServerEnv } from "@/lib/env.server";
 import { isMercadoPagoConfigured } from "@/lib/mercadopago";
 import { createSupabaseSecretClient } from "@/lib/supabase/admin";
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
     expired: 0,
     eventsRetried: 0,
     ordersChecked: 0,
+    emailsSent: 0,
     errors: [] as string[],
   };
 
@@ -95,6 +97,12 @@ export async function GET(request: NextRequest) {
         report.errors.push(`order ${o.id}`);
       }
     }
+  }
+
+  try {
+    report.emailsSent = (await processEmailOutbox(50)).sent;
+  } catch (error) {
+    report.errors.push(`emails: ${(error as Error).message}`);
   }
 
   if (report.errors.length > 0)

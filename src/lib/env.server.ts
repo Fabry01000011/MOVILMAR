@@ -47,6 +47,18 @@ const serverEnvSchema = z.object({
     (v) => v.length >= 32,
     "must be at least 32 characters",
   ),
+  RESEND_API_KEY: optionalSecret(
+    "RESEND_API_KEY",
+    (v) => /^re_[\w-]{10,}$/.test(v),
+    "expected a Resend API key (re_...)",
+  ),
+  EMAIL_FROM: optionalSecret(
+    "EMAIL_FROM",
+    (v) =>
+      /^[^<>@]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/.test(v) ||
+      /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(v),
+    'expected "Movilmar <pedidos@dominio.com>" or a plain address',
+  ),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

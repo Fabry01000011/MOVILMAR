@@ -1,9 +1,11 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/features/auth/session";
 import { CATALOG_TAGS } from "@/features/catalog/queries";
+import { processEmailOutbox } from "@/features/notifications/send";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ORDER_STATUSES } from "./status";
 
@@ -77,6 +79,15 @@ function refreshStore() {
   updateTag(CATALOG_TAGS.all);
 }
 
+/** Status changes queue customer emails in the database; send them now. */
+function flushEmails() {
+  after(() =>
+    processEmailOutbox().catch((e) =>
+      console.error("outbox after admin action", (e as Error).message),
+    ),
+  );
+}
+
 export async function updateOrderStatus(
   input: unknown,
 ): Promise<OrderActionResult> {
@@ -91,6 +102,7 @@ export async function updateOrderStatus(
   });
   if (error) return explain(error);
   refreshStore();
+  flushEmails();
   return { ok: true };
 }
 
@@ -107,6 +119,7 @@ export async function confirmManualPayment(
   });
   if (error) return explain(error);
   refreshStore();
+  flushEmails();
   return { ok: true };
 }
 
@@ -120,6 +133,7 @@ export async function markRefunded(input: unknown): Promise<OrderActionResult> {
     p_note: parsed.data.note,
   });
   if (error) return explain(error);
+  flushEmails();
   return { ok: true };
 }
 

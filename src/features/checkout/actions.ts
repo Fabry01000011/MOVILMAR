@@ -2,11 +2,16 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/features/auth/session";
 import { readCartLines, clearCart } from "@/features/cart/store";
 import { fieldErrors } from "@/features/catalog/admin/product-schema";
 import { CATALOG_TAGS } from "@/features/catalog/queries";
+import {
+  processEmailOutbox,
+  sendOrderReceivedEmail,
+} from "@/features/notifications/send";
 import { getStoreSettings } from "@/features/settings/queries";
 import { resolveSiteUrl } from "@/lib/env";
 import {
@@ -114,6 +119,13 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
   await rememberOrder(order.order_id, token);
   await clearCart();
   updateTag(CATALOG_TAGS.all); // availability changed
+  // Emails go out after the response: the buyer never waits for them.
+  after(async () => {
+    await sendOrderReceivedEmail(order.order_id, token);
+    await processEmailOutbox().catch((e) =>
+      console.error("outbox after checkout", (e as Error).message),
+    );
+  });
 
   if (c.payment === "mercadopago") {
     const url = await mercadoPagoCheckoutUrl(order.order_id);

@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { processEmailOutbox } from "@/features/notifications/send";
 import { syncPaymentById } from "@/features/payments/mercadopago-sync";
 import { getServerEnv } from "@/lib/env.server";
 import { verifyWebhookSignature } from "@/lib/mercadopago";
@@ -85,6 +86,11 @@ export async function POST(request: NextRequest) {
         last_error: outcome.applied ? null : outcome.reason,
       })
       .eq("id", event.id);
+    after(() =>
+      processEmailOutbox().catch((e) =>
+        console.error("outbox after webhook", (e as Error).message),
+      ),
+    );
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = (error as Error).message.slice(0, 500);
