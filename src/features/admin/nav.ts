@@ -4,6 +4,7 @@ import {
   FolderTree,
   LayoutDashboard,
   Package,
+  Settings,
   ReceiptText,
   Users,
   type LucideIcon,
@@ -25,6 +26,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/importar", label: "Importar", icon: FileSpreadsheet },
   { href: "/admin/pedidos", label: "Pedidos", icon: ReceiptText },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
+  { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 
 /** "/admin" matches only itself; sections also match their sub-pages. */
