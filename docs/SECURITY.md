@@ -53,8 +53,13 @@ servidor, para correos **verificados** de la cuenta.
 
 ## Pendientes antes del lanzamiento
 
-- [ ] Rate limiting en checkout, login y webhook (evitar que alguien
-      bloquee stock con pedidos falsos).
+- [x] Límite de pedidos por IP en el checkout: 10 cada 10 minutos y 30 por
+      día (`rate_limit_hit`, contador en la base con un HMAC de la IP: nunca
+      se guarda la IP). Si el contador falla, el pedido pasa (falla abierta:
+      vender es prioridad y el stock sigue protegido por la base).
+- [ ] Login y registro: usan los límites propios de Supabase Auth; revisarlos
+      en Authentication → Rate Limits antes del lanzamiento. El webhook no
+      necesita límite propio: rechaza firmas inválidas antes de consultar nada.
 - [ ] MFA en la cuenta del administrador.
 - [x] Headers de seguridad: `X-Frame-Options`, CSP `frame-ancestors`/`base-uri`/
       `object-src`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`

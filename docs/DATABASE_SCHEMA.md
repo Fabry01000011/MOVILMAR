@@ -24,6 +24,8 @@ Migraciones en `supabase/migrations/` (orden por timestamp). Tests en
 | `order_status_history` | Cambios de estado                                     | Trigger · append-only               |
 | `payments`             | Operaciones de pago (MP, transferencia, efectivo)     | Funciones                           |
 | `payment_events`       | Bandeja de webhooks (deduplicación y reintentos)      | Servidor                            |
+| `email_outbox`         | Cola de correos por cambios de pedido                 | Trigger · servidor                  |
+| `rate_limit_counters`  | Contadores de límite de pedidos por IP (HMAC)         | Servidor (`rate_limit_hit`)         |
 
 ## Stock
 
@@ -50,6 +52,8 @@ Restricciones: `stock_on_hand >= 0`, `stock_reserved >= 0` y
 | `checkout_create_order(...)`        | Solo `service_role` | Crea pedido + líneas + reservas en una transacción      |
 | `payments_apply_mercadopago(...)`   | Solo `service_role` | Aplica un estado de pago **verificado**                 |
 | `expire_stale_reservations()`       | Solo `service_role` | Cron de vencimiento de reservas                         |
+| `rate_limit_hit(...)`               | Solo `service_role` | Cuenta un pedido por ventana y dice si supera el límite |
+| `admin_sales_report(...)`           | Admin               | Reporte de ventas por período                           |
 | `admin_record_stock_movement(...)`  | Admin               | Carga inicial, reposición, ajuste, baja, venta en local |
 | `admin_save_product(...)`           | Admin               | Crea/edita producto + variantes en una transacción      |
 | `admin_delete_product(...)`         | Admin               | Borra un producto sin historial; devuelve sus fotos     |

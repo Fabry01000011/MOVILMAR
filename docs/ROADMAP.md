@@ -76,6 +76,10 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       envían después de responder y la conciliación reintenta los fallidos.
       Falta: dominio verificado, `RESEND_API_KEY`, `EMAIL_FROM` y correo de
       contacto en Configuración.
+- [x] Día 26: seguridad. Auditoría automática de permisos de la base (falla si
+      una migración abre algo sin revisión), intentos de escalada como cliente
+      y visitante, chequeo de que toda server action del panel valide la
+      sesión, headers de seguridad y límite de pedidos por IP en el checkout.
 
 ## Abierto / a confirmar
 
