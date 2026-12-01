@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   decodeCartCookie,
+  MAX_CART_LINES,
   encodeCartCookie,
   mergeLines,
   setLine,
@@ -23,6 +24,16 @@ describe("cart cookie", () => {
       decodeCartCookie(`${A}:2,nope:1,${B}:0,${B}:x,${A}:500,<script>:1`),
     ).toEqual([{ variantId: A, quantity: 99 }]);
     expect(decodeCartCookie(undefined)).toEqual([]);
+  });
+
+  it("ignores lines past the cap in a tampered cookie", () => {
+    const ids = Array.from(
+      { length: MAX_CART_LINES + 20 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    );
+    const decoded = decodeCartCookie(ids.map((id) => `${id}:1`).join(","));
+    expect(decoded).toHaveLength(MAX_CART_LINES);
+    expect(decoded[0]?.variantId).toBe(ids[0]);
   });
 });
 
