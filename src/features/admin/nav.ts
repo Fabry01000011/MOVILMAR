@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Boxes,
   FileSpreadsheet,
   FolderTree,
@@ -26,6 +27,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/importar", label: "Importar", icon: FileSpreadsheet },
   { href: "/admin/pedidos", label: "Pedidos", icon: ReceiptText },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
+  { href: "/admin/reportes", label: "Reportes", icon: BarChart3 },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 

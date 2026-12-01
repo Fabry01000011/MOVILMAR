@@ -919,6 +919,7 @@ export type Database = {
         }
         Returns: number
       }
+      admin_sales_report: { Args: { p_from: string; p_to: string }; Returns: Json }
       admin_save_product: {
         Args: { p_product: Json; p_variants: Json }
         Returns: string
