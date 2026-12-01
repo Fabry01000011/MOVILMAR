@@ -10,7 +10,31 @@ const productImagesPattern = supabaseUrl
     ]
   : [];
 
+/**
+ * Baseline headers for every response. The CSP deliberately leaves scripts
+ * alone: a nonce-based script policy forces dynamic rendering and would drop
+ * the prerendered catalog shell. `form-action` is omitted because browsers
+ * apply it to the redirect after a form post, which would block the jump to
+ * Mercado Pago's checkout.
+ */
+const SECURITY_HEADERS = [
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+] as const;
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
