@@ -61,6 +61,7 @@ async function loadEmailStore(): Promise<
     bankCbu: s.bankTransferCbu,
     bankHolder: s.bankTransferHolder,
     bankName: s.bankTransferBank,
+    logoUrl: `${resolveSiteUrl().replace(/\/$/, "")}/brand/movilmar-logo-email.png`,
     contactEmail: s.contactEmail,
   };
 }

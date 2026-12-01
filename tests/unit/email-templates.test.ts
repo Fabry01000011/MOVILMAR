@@ -101,6 +101,31 @@ describe("email templates", () => {
     expect(html).toContain(links.admin);
   });
 
+  it("shows the logo image with the store name as alt text", () => {
+    const withLogo = renderEmail(
+      "order_confirmed",
+      order,
+      {
+        ...store,
+        logoUrl: "https://tienda.test/brand/movilmar-logo-email.png",
+      },
+      links,
+    ).html;
+    expect(withLogo).toContain(
+      'src="https://tienda.test/brand/movilmar-logo-email.png"',
+    );
+    expect(withLogo).toContain('alt="Movilmar"');
+
+    const withoutLogo = renderEmail(
+      "order_confirmed",
+      order,
+      store,
+      links,
+    ).html;
+    expect(withoutLogo).not.toContain("<img");
+    expect(withoutLogo).toContain(">Movilmar</td>");
+  });
+
   it("escapeHtml covers quotes too", () => {
     expect(escapeHtml(`"x" & 'y'`)).toBe("&quot;x&quot; &amp; &#39;y&#39;");
   });

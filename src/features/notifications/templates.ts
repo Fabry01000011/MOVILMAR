@@ -44,6 +44,8 @@ export type EmailStore = {
   bankCbu: string | null;
   bankHolder: string | null;
   bankName: string | null;
+  /** Absolute URL of the PNG logo (mail clients do not render SVG). */
+  logoUrl?: string | null;
 };
 
 export type EmailLinks = {
@@ -64,7 +66,7 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-const BLUE = "#135ae4";
+const BLUE = "#005ae6"; // official logo blue
 const dateFormat = new Intl.DateTimeFormat("es-AR", {
   dateStyle: "long",
   timeStyle: "short",
@@ -105,7 +107,11 @@ function layout(
   return `<!doctype html><html lang="es"><body style="margin:0;background:#f5f7fb;font-family:Arial,Helvetica,sans-serif;color:#101828">
 <table role="presentation" width="100%" style="background:#f5f7fb;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:${BLUE};padding:18px 24px;color:#ffffff;font-size:22px;font-weight:800">${escapeHtml(store.name)}</td></tr>
+${
+  store.logoUrl
+    ? `<tr><td style="padding:20px 24px;border-bottom:3px solid ${BLUE}"><img src="${escapeHtml(store.logoUrl)}" width="240" height="33" alt="${escapeHtml(store.name)}" style="display:block;border:0;height:33px;width:240px"></td></tr>`
+    : `<tr><td style="background:${BLUE};padding:18px 24px;color:#ffffff;font-size:22px;font-weight:800">${escapeHtml(store.name)}</td></tr>`
+}
 <tr><td style="padding:24px;font-size:15px;line-height:1.55">
 <h1 style="margin:0 0 12px;font-size:20px">${escapeHtml(title)}</h1>
 ${bodyHtml}${button}
