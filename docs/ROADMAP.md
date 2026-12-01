@@ -65,6 +65,11 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 
 ## Sprint 4 — Producción (días 22–30)
 
+- [x] Día 23: «Mi cuenta» con historial de pedidos, datos personales y
+      libreta de direcciones (la principal completa el envío en el checkout).
+      Los pedidos hechos como invitado se suman a la cuenta al iniciar sesión,
+      solo si el correo está verificado por Supabase Auth.
+
 ## Abierto / a confirmar
 
 - Catálogo de demostración cargado en producción (productos `demo-*`, SKU

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getPublicEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type FormState, submittedValues, validationError } from "./form-state";
-import { mergeGuestCartFor } from "@/features/cart/store";
+import { afterSignIn } from "@/features/auth/after-sign-in";
 import { safeRedirectPath } from "./safe-redirect";
 import {
   newPasswordSchema,
@@ -49,7 +49,7 @@ export async function signInWithPassword(
     };
   }
 
-  if (data.user) await mergeGuestCartFor(data.user.id);
+  if (data.user) await afterSignIn(data.user.id);
   redirect(safeRedirectPath(formData.get("next")?.toString(), "/mi-cuenta"));
 }
 

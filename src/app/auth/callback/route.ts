@@ -1,7 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeRedirectPath } from "@/features/auth/safe-redirect";
-import { mergeGuestCartFor } from "@/features/cart/store";
+import { afterSignIn } from "@/features/auth/after-sign-in";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const OTP_TYPES: ReadonlySet<string> = new Set<EmailOtpType>([
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      if (data.user) await mergeGuestCartFor(data.user.id);
+      if (data.user) await afterSignIn(data.user.id);
       return NextResponse.redirect(new URL(next, origin));
     }
   } else if (tokenHash && type && OTP_TYPES.has(type)) {
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
       type: type as EmailOtpType,
     });
     if (!error) {
-      if (data.user) await mergeGuestCartFor(data.user.id);
+      if (data.user) await afterSignIn(data.user.id);
       return NextResponse.redirect(new URL(next, origin));
     }
   }

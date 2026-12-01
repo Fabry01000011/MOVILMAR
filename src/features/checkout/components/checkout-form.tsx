@@ -49,7 +49,18 @@ export function CheckoutForm({
   pickupText,
   shippingText,
 }: {
-  defaults: Pick<CheckoutInput, "firstName" | "lastName" | "email" | "phone">;
+  defaults: Pick<CheckoutInput, "firstName" | "lastName" | "email" | "phone"> &
+    Partial<
+      Pick<
+        CheckoutInput,
+        | "street"
+        | "streetNumber"
+        | "apartment"
+        | "city"
+        | "postalCode"
+        | "addressNotes"
+      >
+    >;
   delivery: Delivery[];
   payment: Payment[];
   pickupText: string;
@@ -60,12 +71,12 @@ export function CheckoutForm({
     ...defaults,
     delivery: delivery[0] ?? "pickup",
     payment: payment[0] ?? "bank_transfer",
-    street: "",
-    streetNumber: "",
-    apartment: "",
-    city: "CABA",
-    postalCode: "",
-    addressNotes: "",
+    street: defaults.street ?? "",
+    streetNumber: defaults.streetNumber ?? "",
+    apartment: defaults.apartment ?? "",
+    city: defaults.city ?? "CABA",
+    postalCode: defaults.postalCode ?? "",
+    addressNotes: defaults.addressNotes ?? "",
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});

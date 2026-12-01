@@ -57,6 +57,8 @@ Restricciones: `stock_on_hand >= 0`, `stock_reserved >= 0` y
 | `admin_set_stock_count(...)`        | Admin               | Conteo físico: ajusta la diferencia con fila bloqueada  |
 | `admin_list_customers(...)`         | Admin               | Clientes agrupados por correo a partir de los pedidos   |
 | `admin_import_catalog(...)`         | Admin               | Importación CSV en una transacción (crea/actualiza)     |
+| `account_set_default_address(...)`  | Cliente             | Cambia la dirección principal (RLS: solo propias)       |
+| `account_claim_guest_orders()`      | Cliente             | Suma pedidos de invitado con el mismo correo verificado |
 | `admin_update_order_status(...)`    | Admin               | Avanza o cancela un pedido                              |
 | `admin_confirm_manual_payment(...)` | Admin               | Registra transferencia o efectivo                       |
 | `admin_mark_payment_refunded(...)`  | Admin               | Registra un reembolso hecho fuera del sistema           |

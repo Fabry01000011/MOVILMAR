@@ -881,6 +881,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_claim_guest_orders: { Args: never; Returns: number }
+      account_set_default_address: { Args: { p_address_id: string }; Returns: undefined }
       admin_confirm_manual_payment: {
         Args: { p_note?: string; p_order_id: string }
         Returns: undefined

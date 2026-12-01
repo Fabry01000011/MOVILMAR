@@ -32,16 +32,36 @@ async function buyerDefaults() {
   const user = await getSessionUser();
   if (!user) return { firstName: "", lastName: "", email: "", phone: "" };
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("profiles")
-    .select("first_name, last_name, phone")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data }, { data: address }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("first_name, last_name, phone")
+      .eq("id", user.id)
+      .maybeSingle(),
+    // RLS: only the buyer's own addresses are visible.
+    supabase
+      .from("addresses")
+      .select(
+        "street, street_number, floor_apartment, city, postal_code, notes",
+      )
+      .eq("is_default", true)
+      .maybeSingle(),
+  ]);
   return {
     firstName: data?.first_name ?? "",
     lastName: data?.last_name ?? "",
     email: user.email ?? "",
     phone: data?.phone ?? "",
+    ...(address
+      ? {
+          street: address.street,
+          streetNumber: address.street_number,
+          apartment: address.floor_apartment ?? "",
+          city: address.city,
+          postalCode: address.postal_code,
+          addressNotes: address.notes ?? "",
+        }
+      : {}),
   };
 }
 
