@@ -70,3 +70,44 @@ select id, 'admin' from auth.users where email = '<correo-del-admin>';
 ```
 
 Verificar entrando a `/admin`.
+
+## 5. Mercado Pago (cuando estén las credenciales)
+
+Sin estas variables la tienda funciona igual: Mercado Pago simplemente no
+aparece como medio de pago (Configuración en el panel lo indica). Nada se
+simula.
+
+1. En <https://www.mercadopago.com.ar/developers/panel> creá una aplicación
+   de tipo **Checkout Pro** con la cuenta del comercio.
+2. **Credenciales de producción → Access Token** (empieza con `APP_USR-`).
+   Para probar sin dinero real usá las credenciales de **prueba** y cuentas
+   de prueba de comprador.
+3. **Webhooks → Configurar notificaciones**:
+   - URL de producción: `https://<dominio>/api/webhooks/mercadopago`
+   - Evento: **Pagos**.
+   - Guardá y copiá la **clave secreta** que muestra el panel.
+4. En Vercel → Project → Settings → Environment Variables (entorno
+   **Production**), cargá a mano (nunca por chat ni en el repositorio):
+   - `MERCADOPAGO_ACCESS_TOKEN` = Access Token.
+   - `MERCADOPAGO_WEBHOOK_SECRET` = clave secreta del webhook.
+   - `CRON_SECRET` = una cadena aleatoria de 32 caracteres o más (por
+     ejemplo, la salida de `openssl rand -hex 32`).
+5. Redeploy de producción (las variables se leen al desplegar).
+6. Verificá en el panel → Configuración: «Credenciales cargadas».
+7. Prueba punta a punta con credenciales de prueba: compra → pago aprobado
+   → el pedido pasa a «Confirmado» y el stock se descuenta.
+
+Una variable mal pegada no tira el sitio: se ignora, queda un aviso en los
+logs de Vercel (`[env] … ignored`) y esa función sigue apagada.
+
+## 6. Tareas automáticas
+
+| Tarea                       | Dónde                            | Frecuencia | Qué hace                                                                                                                     |
+| --------------------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `expire-stale-reservations` | Supabase `pg_cron`               | 5 min      | Vence pedidos sin pagar y libera su stock. No necesita secretos.                                                             |
+| `reconcile-payments`        | Vercel Schedules (`vercel.json`) | 15 min     | Repite el vencimiento, reintenta webhooks fallidos y consulta a Mercado Pago los pedidos pendientes. Requiere `CRON_SECRET`. |
+
+`/api/cron/reconcile` es una ruta pública protegida por `CRON_SECRET`
+(comparación en tiempo constante). Se eligió un destino `path` y no
+`function` porque `handleSchedule` no autentica y en Next.js la ruta
+seguiría siendo alcanzable desde internet.

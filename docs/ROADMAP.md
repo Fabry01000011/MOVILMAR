@@ -52,6 +52,17 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 
 ## Sprint 3 — Checkout y pagos (días 15–21)
 
+- [x] Días 15–16: carrito de invitados (cookie httpOnly con variante y
+      cantidad) y de usuarios (en la base, con RLS); se unen al iniciar sesión.
+- [x] Días 17–19: checkout (datos, entrega, pago), creación del pedido con
+      reserva de stock en la base, página del pedido con enlace privado,
+      instrucciones de transferencia y efectivo, y Configuración del local en
+      el panel.
+- [x] Días 20–21 (listo para credenciales): preferencia de Checkout Pro,
+      webhook con firma verificada, retorno que consulta a Mercado Pago,
+      conciliación programada y vencimiento de reservas con `pg_cron`.
+      Falta: cargar credenciales y probar con cuentas de prueba.
+
 ## Sprint 4 — Producción (días 22–30)
 
 ## Abierto / a confirmar

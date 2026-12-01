@@ -2,8 +2,9 @@
 
 ## Mercado Pago (Checkout Pro) — Sprint 3
 
-1. El cliente confirma el checkout. El navegador envía **solo** variantes y
-   cantidades, datos de contacto, medio de pago y entrega.
+1. El cliente confirma el checkout. El navegador envía **solo** datos de
+   contacto, medio de pago y entrega. Los productos salen del carrito guardado
+   en el servidor (cookie httpOnly o tabla `cart_items`), nunca del formulario.
 2. La server action valida con Zod, obtiene `user_id` de la sesión verificada
    (`getClaims`) y genera un token de acceso aleatorio (se guarda su SHA-256).
 3. `checkout_create_order` calcula el total con precios de la base, crea el
@@ -14,8 +15,14 @@
    - vencimiento de la preferencia = `reservation_expires_at`
    - exclusión de medios en efectivo diferidos (Rapipago, Pago Fácil),
      cuya acreditación tarda más que la reserva _(a confirmar con el comercio)_
-5. El cliente paga en Mercado Pago y vuelve a `/checkout/resultado`. La URL de
-   retorno **solo muestra información**: nunca confirma el pago.
+   - `back_urls`/`notification_url` solo con HTTPS (en desarrollo local se omiten)
+   - `X-Idempotency-Key` por pedido y vencimiento
+     Si Mercado Pago no responde, el pedido queda reservado y la página del pedido
+     ofrece «Pagar con Mercado Pago» mientras dure la reserva.
+5. El cliente paga en Mercado Pago y vuelve a `/checkout/resultado`. Los
+   parámetros que agrega Mercado Pago se **ignoran**: el servidor consulta los
+   pagos del pedido a la API, aplica lo verificado y muestra el pedido. El token
+   de acceso nunca viaja a Mercado Pago (se guarda en una cookie httpOnly).
 6. Mercado Pago llama al webhook:
    1. Validar la firma `x-signature` con `MERCADOPAGO_WEBHOOK_SECRET`.
    2. Guardar el evento en `payment_events` (clave única → duplicados descartados).
@@ -23,11 +30,12 @@
    4. Aplicar el estado verificado con `payments_apply_mercadopago`.
    5. Marcar el evento como procesado; ante error, guardar `last_error` y
       responder 5xx para que Mercado Pago reintente.
-7. Un cron cada 5 minutos (`/api/cron/reconcile`, protegido con `CRON_SECRET`):
-   - `expire_stale_reservations()`
-   - reprocesa `payment_events` sin procesar
-   - consulta en Mercado Pago los pedidos `pending` con preferencia creada
-     para detectar pagos aprobados sin notificación.
+7. Tareas programadas (ver `DEPLOYMENT.md` § 6):
+   - `pg_cron` cada 5 minutos: `expire_stale_reservations()`.
+   - Vercel Schedules cada 15 minutos (`/api/cron/reconcile`, protegido con
+     `CRON_SECRET`): vencimiento, reintento de `payment_events` sin procesar
+     (hasta 10 intentos) y consulta a Mercado Pago de los pedidos pendientes
+     de las últimas 48 h.
 
 ## Transferencia bancaria
 
