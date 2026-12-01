@@ -48,7 +48,10 @@ export function CheckoutForm({
   payment,
   pickupText,
   shippingText,
+  expectedTotalCents,
 }: {
+  /** The total shown next to the form; the server refuses if it changed. */
+  expectedTotalCents: number;
   defaults: Pick<CheckoutInput, "firstName" | "lastName" | "email" | "phone"> &
     Partial<
       Pick<
@@ -104,7 +107,7 @@ export function CheckoutForm({
     setErrors({});
     setMessage(null);
     startTransition(async () => {
-      const result = await placeOrder(input);
+      const result = await placeOrder(input, expectedTotalCents);
       // On success the action redirects; we only get here on errors.
       setErrors(result.fieldErrors ?? {});
       setMessage(result.message);

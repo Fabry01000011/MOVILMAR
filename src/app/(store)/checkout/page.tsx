@@ -97,6 +97,7 @@ async function Checkout() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <CheckoutForm
+        expectedTotalCents={cart.subtotalCents}
         defaults={defaults}
         delivery={options.delivery}
         payment={options.payment}

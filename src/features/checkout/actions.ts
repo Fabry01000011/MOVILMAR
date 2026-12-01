@@ -1,11 +1,12 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { getSessionUser, isCurrentUserAdmin } from "@/features/auth/session";
+import { buildCartView } from "@/features/cart/queries";
 import { readCartLines, clearCart } from "@/features/cart/store";
 import { fieldErrors } from "@/features/catalog/admin/product-schema";
 import { CATALOG_TAGS } from "@/features/catalog/queries";
@@ -24,6 +25,7 @@ import {
 import { createSupabaseSecretClient } from "@/lib/supabase/admin";
 import { ADMIN_CANNOT_BUY } from "./components/admin-checkout-notice";
 import { checkoutOptions } from "./options";
+import { PRICES_CHANGED, pricesChanged } from "./price-guard";
 import { newOrderToken, rememberOrder } from "./order-access";
 import { loadOrderForViewer } from "./order-view";
 import { checkoutInputSchema, shippingAddress } from "./schema";
@@ -49,7 +51,10 @@ export type CheckoutResult = {
  * only; items come from the server-side cart and prices/stock are computed
  * and reserved by checkout_create_order in a single transaction.
  */
-export async function placeOrder(input: unknown): Promise<CheckoutResult> {
+export async function placeOrder(
+  input: unknown,
+  expectedTotalCents: unknown,
+): Promise<CheckoutResult> {
   const parsed = checkoutInputSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -83,6 +88,14 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
   const lines = await readCartLines();
   if (lines.length === 0)
     return { ok: false, message: "Tu carrito está vacío." };
+
+  // The buyer must confirm the total they were shown (see price-guard.ts).
+  const current = await buildCartView(lines);
+  if (!current.canCheckout) redirect("/carrito");
+  if (pricesChanged(expectedTotalCents, current)) {
+    refresh(); // re-render the summary with the current prices
+    return { ok: false, message: PRICES_CHANGED };
+  }
 
   if (!(await withinRateLimits(await headers(), CHECKOUT_LIMITS))) {
     return {
@@ -118,7 +131,6 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
 
   if (error || !data?.[0]) {
     const m = error?.message ?? "";
-    const sku = /(?:insufficient stock for|product) (\S+)/.exec(m)?.[1];
     if (
       m.includes("insufficient stock") ||
       m.includes("is not available") ||
@@ -126,7 +138,10 @@ export async function placeOrder(input: unknown): Promise<CheckoutResult> {
     ) {
       return {
         ok: false,
-        message: `Mientras completabas los datos cambió el stock${sku ? ` (${sku})` : ""}. Revisá el carrito y volvé a intentar.`,
+        // The cart page marks which product ran out; internal SKUs mean
+        // nothing to the buyer.
+        message:
+          "Mientras completabas los datos se agotó alguno de los productos. Revisá el carrito y volvé a intentar.",
       };
     }
     if (m.includes("admin accounts cannot place orders")) {
