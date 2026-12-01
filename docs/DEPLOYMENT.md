@@ -102,12 +102,36 @@ logs de Vercel (`[env] … ignored`) y esa función sigue apagada.
 
 ## 6. Tareas automáticas
 
-| Tarea                       | Dónde                            | Frecuencia | Qué hace                                                                                                                     |
-| --------------------------- | -------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `expire-stale-reservations` | Supabase `pg_cron`               | 5 min      | Vence pedidos sin pagar y libera su stock. No necesita secretos.                                                             |
-| `reconcile-payments`        | Vercel Schedules (`vercel.json`) | 15 min     | Repite el vencimiento, reintenta webhooks fallidos y consulta a Mercado Pago los pedidos pendientes. Requiere `CRON_SECRET`. |
+| Tarea                       | Dónde                            | Frecuencia | Qué hace                                                                                                                                                |
+| --------------------------- | -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `expire-stale-reservations` | Supabase `pg_cron`               | 5 min      | Vence pedidos sin pagar y libera su stock. No necesita secretos.                                                                                        |
+| `reconcile-payments`        | Vercel Schedules (`vercel.json`) | 15 min     | Repite el vencimiento, reintenta webhooks fallidos, consulta a Mercado Pago los pedidos pendientes y reintenta correos en cola. Requiere `CRON_SECRET`. |
 
 `/api/cron/reconcile` es una ruta pública protegida por `CRON_SECRET`
 (comparación en tiempo constante). Se eligió un destino `path` y no
 `function` porque `handleSchedule` no autentica y en Next.js la ruta
 seguiría siendo alcanzable desde internet.
+
+## 7. Correos transaccionales (Resend)
+
+Mientras no estén `RESEND_API_KEY` y `EMAIL_FROM`, la tienda funciona igual y
+no envía correos. Los avisos quedan registrados en la tabla `email_outbox`;
+solo se envían los de las últimas 24 h (los más viejos ya no sirven y no se
+mandan) y cada uno se reintenta hasta 5 veces.
+
+1. Crear cuenta en [Resend](https://resend.com) y verificar el dominio de la
+   tienda (registros DNS SPF/DKIM que indica Resend).
+2. Crear una API key con permiso solo de envío.
+3. En Vercel → Settings → Environment Variables (Production):
+   `RESEND_API_KEY` y `EMAIL_FROM` (p. ej. `MOVILMAR <pedidos@dominio>`).
+4. En el panel → Configuración, cargar el **correo de contacto**: ahí llega el
+   aviso de pedido nuevo y es la dirección de respuesta de los correos.
+5. Redeploy y hacer un pedido de prueba.
+
+| Correo                         | Cuándo                                                        | A quién   |
+| ------------------------------ | ------------------------------------------------------------- | --------- |
+| Pedido recibido                | Al crear el pedido (incluye el enlace privado al pedido)      | Comprador |
+| Pedido nuevo                   | Al crear el pedido                                            | Comercio  |
+| Pago confirmado                | El pedido pasa a «confirmado»                                 | Comprador |
+| Listo para retirar / Enviado   | Cambio de estado desde el panel                               | Comprador |
+| Cancelado / Vencido / Devuelto | Cancelación, vencimiento de la reserva o reembolso registrado | Comprador |

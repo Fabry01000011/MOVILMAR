@@ -69,6 +69,13 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       libreta de direcciones (la principal completa el envío en el checkout).
       Los pedidos hechos como invitado se suman a la cuenta al iniciar sesión,
       solo si el correo está verificado por Supabase Auth.
+- [x] Día 24: reportes de ventas (ingresos, pedidos, ticket promedio, más
+      vendidos y medios de pago) por período, con gráfico diario.
+- [x] Día 25 (listo para credenciales): correos transaccionales con Resend.
+      Los cambios de estado encolan avisos en la base (`email_outbox`); se
+      envían después de responder y la conciliación reintenta los fallidos.
+      Falta: dominio verificado, `RESEND_API_KEY`, `EMAIL_FROM` y correo de
+      contacto en Configuración.
 
 ## Abierto / a confirmar
 
@@ -83,5 +90,5 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
 - Datos de transferencia (alias, CBU, titular, banco).
 - Horario de retiro en el local.
 - ¿Se excluyen Rapipago/Pago Fácil en Mercado Pago? (recomendado: sí).
-- Proveedor de correo transaccional (sugerido: Resend).
+- Dominio para los correos (verificado en Resend) y correo de contacto.
 - Cobertura de envíos de Uber Envíos (¿solo CABA/AMBA?).
