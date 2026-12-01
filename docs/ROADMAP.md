@@ -80,6 +80,12 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       una migración abre algo sin revisión), intentos de escalada como cliente
       y visitante, chequeo de que toda server action del panel valide la
       sesión, headers de seguridad y límite de pedidos por IP en el checkout.
+- [x] Día 27: casos límite. Pruebas de concurrencia reales (compradores
+      simultáneos por las últimas unidades, pedidos cruzados sin deadlocks,
+      pagos repetidos en paralelo, pago contra vencimiento). Pago duplicado
+      en Mercado Pago ahora queda en revisión para reembolso, y reembolsar el
+      duplicado no anula el pedido. El checkout se frena si el precio o el
+      carrito cambiaron mientras se completaban los datos.
 
 ## Abierto / a confirmar
 

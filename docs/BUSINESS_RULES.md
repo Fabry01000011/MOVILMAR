@@ -93,15 +93,20 @@ pending ──► confirmed ──► preparing ──► ready_for_pickup ─�
 
 ## Casos especiales de pago
 
-| Situación                                            | Resultado                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------ |
-| Webhook repetido                                     | Sin efecto (idempotente)                                           |
-| Monto aprobado ≠ total del pedido                    | No se confirma; queda en revisión                                  |
-| Pago aprobado con la reserva vencida y hay stock     | Se confirma y se descuenta                                         |
-| Pago aprobado con la reserva vencida y **sin** stock | Queda en revisión; el admin reembolsa a mano en Mercado Pago       |
-| Pago aprobado sobre pedido cancelado                 | Queda en revisión para reembolso                                   |
-| Reembolso o contracargo informado por Mercado Pago   | Pago `refunded` y pedido en revisión                               |
-| Pago rechazado                                       | La reserva se mantiene hasta vencer: el comprador puede reintentar |
+| Situación                                            | Resultado                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| Webhook repetido                                     | Sin efecto (idempotente)                                                  |
+| Monto aprobado ≠ total del pedido                    | No se confirma; queda en revisión                                         |
+| Pago aprobado con la reserva vencida y hay stock     | Se confirma y se descuenta                                                |
+| Pago aprobado con la reserva vencida y **sin** stock | Queda en revisión; el admin reembolsa a mano en Mercado Pago              |
+| Pago aprobado sobre pedido cancelado                 | Queda en revisión para reembolso                                          |
+| Cliente paga dos veces el mismo pedido               | Stock descontado una vez; pedido en revisión para reembolsar el excedente |
+| Reembolso o contracargo informado por Mercado Pago   | Pago `refunded` y pedido en revisión                                      |
+| Reembolso del pago duplicado                         | El pedido sigue pagado; no requiere revisión                              |
+| Precio o carrito cambian durante el checkout         | No se crea el pedido; se muestra el total nuevo para confirmar            |
+| Se agota el stock durante el checkout                | No se crea el pedido ni se reserva nada; se pide revisar el carrito       |
+| Varios compradores por las últimas unidades          | Se venden solo las disponibles (probado con compras simultáneas)          |
+| Pago rechazado                                       | La reserva se mantiene hasta vencer: el comprador puede reintentar        |
 
 Los reembolsos se ejecutan **manualmente** en Mercado Pago (o por
 transferencia) y se registran con `admin_mark_payment_refunded`.

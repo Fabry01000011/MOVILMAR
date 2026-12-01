@@ -11,15 +11,15 @@ pedidos, pagos o stock.
 
 ## Comandos
 
-| Comando          | Qué hace                                                                    |
-| ---------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`       | Servidor de desarrollo                                                      |
-| `pnpm typecheck` | `next typegen` + `tsc --noEmit`                                             |
-| `pnpm lint`      | ESLint                                                                      |
-| `pnpm test`      | Vitest (unit/integration)                                                   |
-| `pnpm test:db`   | Aplica migraciones en un Postgres descartable y corre `tests/db/*.test.sql` |
-| `pnpm build`     | Build de producción                                                         |
-| `pnpm db:types`  | Regenera `src/types/database.ts` desde el proyecto Supabase vinculado       |
+| Comando          | Qué hace                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm dev`       | Servidor de desarrollo                                                                           |
+| `pnpm typecheck` | `next typegen` + `tsc --noEmit`                                                                  |
+| `pnpm lint`      | ESLint                                                                                           |
+| `pnpm test`      | Vitest (unit/integration)                                                                        |
+| `pnpm test:db`   | Aplica migraciones en un Postgres descartable y corre `tests/db/*.test.sql` y `*.concurrency.sh` |
+| `pnpm build`     | Build de producción                                                                              |
+| `pnpm db:types`  | Regenera `src/types/database.ts` desde el proyecto Supabase vinculado                            |
 
 Una funcionalidad no está terminada hasta que `typecheck`, `lint`, `test`,
 `test:db` (si tocó SQL) y `build` pasan.
