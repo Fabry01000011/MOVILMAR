@@ -31,9 +31,11 @@ Productos que necesitan una decisión antes de venderse online (por ejemplo,
 líquidos para cigarrillos electrónicos, que requieren registro ANMAT) entran
 sin publicar. Las listas están al inicio del script.
 
-Dos productos distintos cuyo nombre genera la misma URL se importan por
-separado (se agrega el código a la URL); el informe los lista para revisar si
-son el mismo artículo cargado dos veces en NEX.
+Productos con el mismo nombre (misma URL) son el mismo artículo cargado dos
+veces en NEX (confirmado por el dueño): se importa solo el de **código más
+alto**, que es el más reciente, con su precio y stock. El informe lista los
+descartados y marca con ⚠ cuando el descartado tenía más stock, para revisar
+el conteo.
 
 ## Reimportar (stock y precios frescos)
 

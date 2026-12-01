@@ -20,8 +20,10 @@ Rules (see docs/IMPORT_NEXTAR.md for the reasoning):
   * Placeholder brands ("Genérico", "Made in China") are dropped.
   * Internal columns (supplier, location, commission, min/max stock) are not
     exported: they are not public information.
-  * Names that collide once turned into a URL get the NEX code appended, so
-    different products are never merged into one.
+  * Products whose names collide once turned into a URL are the same item
+    loaded twice in NEX (confirmed by the store owner): only the one with the
+    highest code (the most recent) is kept, with its own price and stock; the
+    others are left out and listed in the report.
 """
 
 import argparse
@@ -70,6 +72,12 @@ def clean_name(text: str) -> str:
 
 def clean_label(text) -> str:
     return re.sub(r"\s+", " ", str(text)).strip()
+
+
+def code_order(product) -> tuple:
+    """Higher NEX code = more recent entry. Numeric when possible."""
+    code = product["code"]
+    return (1, int(code), code) if code.isdigit() else (0, 0, code)
 
 
 def number(value) -> float:
@@ -146,16 +154,23 @@ def main() -> int:
             "brand": brand, "stock": stock, "published": published,
         })
 
-    # Different products whose names produce the same URL stay separate.
-    slugs = Counter(slugify(p["name"]) for p in products)
-    collisions = []
+    # Same URL = the same item loaded twice in NEX (owner confirmed). Keep the
+    # highest code, which is the most recent entry, exactly as it is.
+    groups = {}
     for p in products:
-        base = slugify(p["name"])
-        if slugs[base] > 1:
-            p["url"] = f"{base}-{p['code'].lower()}"
-            collisions.append(p)
-        else:
-            p["url"] = ""  # the importer derives it from the name
+        groups.setdefault(slugify(p["name"]), []).append(p)
+    merged, kept = [], []
+    for base, group in groups.items():
+        if len(group) > 1:
+            group.sort(key=code_order, reverse=True)
+            keep, drop = group[0], group[1:]
+            kept.append({**keep, "dropped": drop})
+            for d in drop:
+                excluded.append({**d, "reason": f"Duplicado de {keep['code']} (se conserva el código más reciente)"})
+            group = [keep]
+        group[0]["url"] = ""  # the importer derives it from the name
+        merged.extend(group)
+    products = merged
 
     codes = Counter(p["code"] for p in products)
     duplicated_codes = [c for c, n in codes.items() if n > 1]
@@ -174,14 +189,14 @@ def main() -> int:
             ])
 
     if args.report:
-        write_report(args.report, products, excluded, unpublished, clamped, collisions, blank)
+        write_report(args.report, products, excluded, unpublished, clamped, kept, blank)
 
     print(f"{len(products)} productos -> {args.output} "
           f"({sum(p['published'] for p in products)} publicados, {len(excluded)} excluidos)")
     return 0
 
 
-def write_report(path, products, excluded, unpublished, clamped, collisions, blank):
+def write_report(path, products, excluded, unpublished, clamped, kept, blank):
     cats = Counter(p["category"] or "(sin categoría)" for p in products)
     subs = {(p["category"], p["subcategory"]) for p in products if p["subcategory"]}
     money = lambda v: f"${v:,.0f}".replace(",", ".")
@@ -202,12 +217,15 @@ def write_report(path, products, excluded, unpublished, clamped, collisions, bla
         "", f"## Stock negativo en NEX (se importa como 0): {len(clamped)}", "",
         "| Código | Producto | Disponible en NEX |", "|---|---|---|",
         *[f"| {c['code']} | {c['name']} | {c['stock']:g} |" for c in clamped],
-        "", "## Nombres repetidos (se importan como productos separados)", "",
-        "Revisar si son el mismo artículo cargado dos veces en NEX.", "",
-        "| Código | Producto | Precio | Stock | Categoría |", "|---|---|---|---|---|",
-        *[f"| {p['code']} | {p['name']} | {money(p['price'])} | {p['stock']} | "
-          f"{p['category']}{' › ' + p['subcategory'] if p['subcategory'] else ''} |"
-          for p in sorted(collisions, key=lambda p: slugify(p['name']))],
+        "", "## Duplicados unificados (se conserva el código más alto)", "",
+        "Se importa solo el código más reciente con su precio y stock. Revisar "
+        "los marcados con ⚠: el descartado tenía más stock en NEX.", "",
+        "| Se conserva | Producto | Precio | Stock | Se descarta (precio · stock) |",
+        "|---|---|---|---|---|",
+        *[f"| {k['code']} | {k['name']} | {money(k['price'])} | {k['stock']} | "
+          + ", ".join(f"{d['code']} ({money(d['price'])} · {d['stock']})" for d in k["dropped"])
+          + (" ⚠" if any(d["stock"] > k["stock"] for d in k["dropped"]) else "") + " |"
+          for k in sorted(kept, key=lambda k: k["name"].lower())],
         "", "## Productos por categoría", "",
         "| Categoría | Productos |", "|---|---|",
         *[f"| {c} | {n} |" for c, n in cats.most_common()],
