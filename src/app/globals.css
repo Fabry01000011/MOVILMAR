@@ -16,6 +16,8 @@
  * blue stays recognizable.
  */
 :root {
+  /* Native controls (select lists, date pickers, scrollbars) follow the theme. */
+  color-scheme: light;
   --radius: 0.75rem;
 
   --background: oklch(0.99 0.004 250);
@@ -45,6 +47,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.17 0.035 264);
   --foreground: oklch(0.96 0.01 250);
   --card: oklch(0.21 0.04 264);
