@@ -135,3 +135,46 @@ mandan) y cada uno se reintenta hasta 5 veces.
 | Pago confirmado                | El pedido pasa a «confirmado»                                 | Comprador |
 | Listo para retirar / Enviado   | Cambio de estado desde el panel                               | Comprador |
 | Cancelado / Vencido / Devuelto | Cancelación, vencimiento de la reserva o reembolso registrado | Comprador |
+
+## 8. Dominio propio (checklist)
+
+Cambiar de `movilmar-three.vercel.app` al dominio definitivo toca varios
+servicios. Hacerlo en este orden, el mismo día:
+
+1. **Vercel → Settings → Domains**: agregar `dominio.com.ar` y `www`; cargar
+   en el registrador (NIC Argentina u otro) los DNS que indique Vercel.
+   Redirigir `www` al dominio principal (o al revés), nunca servir los dos.
+2. **Vercel → Environment Variables**: `NEXT_PUBLIC_SITE_URL=https://dominio.com.ar`
+   (sin barra final) y redeploy. De ahí salen las URL canónicas, el sitemap,
+   los enlaces de los correos y las URL de retorno de Mercado Pago.
+3. **Supabase → Authentication → URL Configuration**: Site URL con el dominio
+   nuevo y agregarlo a Redirect URLs (`https://dominio.com.ar/**`). Sin esto
+   fallan la confirmación de correo, la recuperación de contraseña y Google.
+4. **Google Cloud (si hay ingreso con Google)**: agregar el dominio a los
+   orígenes autorizados de la credencial OAuth.
+5. **Mercado Pago → Webhooks**: URL `https://dominio.com.ar/api/webhooks/mercadopago`.
+6. **Resend**: verificar el dominio (SPF/DKIM) y usar
+   `EMAIL_FROM="MOVILMAR <pedidos@dominio.com.ar>"`.
+7. **Google Search Console**: agregar la propiedad de dominio (verificación por
+   DNS), enviar `https://dominio.com.ar/sitemap.xml` y pedir indexación de la
+   portada. Opcional: perfil de empresa en Google (Maps) con la misma
+   dirección y teléfono que la tienda.
+8. Verificar: ingreso y registro, un pedido de prueba, `robots.txt` y
+   `sitemap.xml` con el dominio nuevo.
+
+## 9. SEO incorporado
+
+- `sitemap.xml` (portada, catálogo, categorías y productos publicados; se
+  arma por pedido con datos en caché de pocas horas) y `robots.txt`
+  (excluye panel, API, carrito, checkout, cuenta, pedidos e ingreso).
+- Páginas privadas con `noindex`. URL canónicas en catálogo, categorías y
+  productos.
+- Producto: datos estructurados `Product` (precio en ARS, stock, estado
+  nuevo/usado, marca, SKU) y `BreadcrumbList` (categoría › subcategoría);
+  descripción para buscadores armada con nombre, marca, categoría y
+  disponibilidad cuando el producto no tiene descripción propia.
+- Portada: datos estructurados `Store` (dirección, teléfono, redes).
+- Imagen para compartir en redes con el logo.
+
+Lo que más suma de acá en adelante depende del contenido: **fotos** y
+**descripciones** propias en los productos más vendidos.

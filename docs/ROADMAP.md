@@ -86,6 +86,11 @@ Plan detallado en `MOVILMAR_Arquitectura_y_Plan_Tecnico.md`, sección 16.
       en Mercado Pago ahora queda en revisión para reembolso, y reembolsar el
       duplicado no anula el pedido. El checkout se frena si el precio o el
       carrito cambiaron mientras se completaban los datos.
+- [x] Día 28: catálogo real importado desde NEX (1003 productos, 200
+      subcategorías; duplicados unificados por código más reciente). Listados
+      del panel, exportación y sitemap paginados (Supabase corta en 1000 filas).
+- [x] Día 29 (sin dominio aún): sitemap, robots, noindex, datos estructurados
+      de producto, migas y local; checklist de dominio en `DEPLOYMENT.md` §8.
 
 ## Abierto / a confirmar
 
