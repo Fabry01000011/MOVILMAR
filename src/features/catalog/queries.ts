@@ -50,7 +50,12 @@ export type ProductDetail = {
   description: string | null;
   brand: string | null;
   optionNames: string[];
-  category: { slug: string; name: string } | null;
+  category: {
+    slug: string;
+    name: string;
+    /** Set when the product sits in a subcategory. */
+    parent: { slug: string; name: string } | null;
+  } | null;
   variants: VariantView[];
   images: { path: string; alt: string | null; variantId: string | null }[];
 };
@@ -136,7 +141,7 @@ export async function getProductBySlug(
     .from("products")
     .select(
       `id, slug, name, description, brand, option1_name, option2_name, option3_name,
-       category:categories ( slug, name, is_active ),
+       category:categories ( slug, name, is_active, parent_id ),
        variants:product_variants ( id, sku, option1_value, option2_value, option3_value,
          price_ars_cents, sale_price_ars_cents, stock_on_hand, stock_reserved, is_active, position ),
        images:product_images ( storage_path, alt_text, position, variant_id, created_at )`,
@@ -161,6 +166,17 @@ export async function getProductBySlug(
   // A published product without purchasable variants is not shown.
   if (variants.length === 0) return null;
 
+  // Parent of a subcategory, for the breadcrumb (one small extra query).
+  let parent: { slug: string; name: string } | null = null;
+  if (data.category?.parent_id) {
+    const { data: p } = await supabase
+      .from("categories")
+      .select("slug, name, is_active")
+      .eq("id", data.category.parent_id)
+      .maybeSingle();
+    if (p?.is_active) parent = { slug: p.slug, name: p.name };
+  }
+
   const optionNames = [
     data.option1_name,
     data.option2_name,
@@ -176,7 +192,7 @@ export async function getProductBySlug(
     optionNames,
     category:
       data.category && data.category.is_active
-        ? { slug: data.category.slug, name: data.category.name }
+        ? { slug: data.category.slug, name: data.category.name, parent }
         : null,
     variants: variants.map((v) => ({
       ...v,
@@ -223,4 +239,46 @@ function toProductCard(row: CatalogRow): ProductCard {
     availableUnits: row.available_units,
     coverImagePath: row.cover_image_path,
   };
+}
+
+export type SitemapEntry = { path: string; updatedAt: string };
+
+/** Published products and active categories, for sitemap.xml. */
+export async function getSitemapEntries(): Promise<SitemapEntry[]> {
+  "use cache";
+  cacheTag(CATALOG_TAGS.all);
+  cacheLife("hours");
+
+  const supabase = createSupabasePublicClient();
+  const [products, categories] = await Promise.all([
+    // RLS already hides unpublished products; at least one active variant is
+    // required so the URL does not 404.
+    supabase
+      .from("products")
+      .select("slug, updated_at, variants:product_variants!inner ( is_active )")
+      .eq("is_active", true)
+      .eq("variants.is_active", true)
+      .order("slug")
+      .limit(5000),
+    supabase
+      .from("categories")
+      .select("slug, updated_at")
+      .eq("is_active", true)
+      .order("slug"),
+  ]);
+  if (products.error)
+    throw new Error(`sitemap products: ${products.error.message}`);
+  if (categories.error)
+    throw new Error(`sitemap categories: ${categories.error.message}`);
+
+  return [
+    ...categories.data.map((c) => ({
+      path: `/categoria/${c.slug}`,
+      updatedAt: c.updated_at,
+    })),
+    ...products.data.map((p) => ({
+      path: `/producto/${p.slug}`,
+      updatedAt: p.updated_at,
+    })),
+  ];
 }

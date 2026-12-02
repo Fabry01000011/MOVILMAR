@@ -2,7 +2,7 @@ import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { resolveSiteUrl } from "@/lib/env";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { VariantPicker } from "@/features/catalog/components/variant-picker";
@@ -11,6 +11,13 @@ import {
   type ProductDetail,
   getProductBySlug,
 } from "@/features/catalog/queries";
+import {
+  breadcrumbJsonLd,
+  productJsonLd,
+  productMetaDescription,
+  productTrail,
+  serializeJsonLd,
+} from "@/features/catalog/seo";
 import { effectivePrice } from "@/features/catalog/variants";
 
 export async function generateMetadata({
@@ -20,9 +27,7 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Producto no encontrado" };
 
-  const description =
-    product.description?.slice(0, 155) ??
-    `${product.name} en Movilmar. Retiro en el local en CABA.`;
+  const description = productMetaDescription(product);
   const cover = product.images[0];
   return {
     title: product.name,
@@ -39,37 +44,21 @@ export async function generateMetadata({
   };
 }
 
-/** schema.org Product data so search engines can show price and stock. */
+/** schema.org Product and breadcrumb data so search engines show price and stock. */
 function ProductJsonLd({ product }: { product: ProductDetail }) {
-  const url = `${resolveSiteUrl()}/producto/${product.slug}`;
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description ?? undefined,
-    brand: product.brand
-      ? { "@type": "Brand", name: product.brand }
-      : undefined,
-    image: product.images.map((i) => productImageUrl(i.path)),
-    offers: product.variants.map((v) => ({
-      "@type": "Offer",
-      sku: v.sku,
-      url,
-      priceCurrency: "ARS",
-      price: (effectivePrice(v) / 100).toFixed(2),
-      availability:
-        v.available > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-    })),
-  };
+  const site = resolveSiteUrl();
+  const data = [
+    productJsonLd(product, site, productImageUrl, effectivePrice),
+    breadcrumbJsonLd(
+      productTrail(product),
+      { name: product.name, path: `/producto/${product.slug}` },
+      site,
+    ),
+  ];
   return (
     <script
       type="application/ld+json"
-      // JSON.stringify output with "<" escaped cannot break out of the script tag.
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
 }
@@ -86,23 +75,19 @@ async function ProductContent({ params }: PageProps<"/producto/[slug]">) {
         aria-label="Ruta de navegación"
         className="text-muted-foreground flex flex-wrap items-center gap-1 text-sm"
       >
-        <Link
-          href="/catalogo"
-          className="hover:text-foreground inline-flex min-h-11 items-center"
-        >
-          Catálogo
-        </Link>
-        {product.category ? (
-          <>
-            <ChevronRight className="size-4" aria-hidden="true" />
+        {productTrail(product).map((crumb, i) => (
+          <Fragment key={crumb.path}>
+            {i > 0 ? (
+              <ChevronRight className="size-4" aria-hidden="true" />
+            ) : null}
             <Link
-              href={`/categoria/${product.category.slug}`}
+              href={crumb.path}
               className="hover:text-foreground inline-flex min-h-11 items-center"
             >
-              {product.category.name}
+              {crumb.name}
             </Link>
-          </>
-        ) : null}
+          </Fragment>
+        ))}
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">

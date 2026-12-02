@@ -13,6 +13,9 @@ import { Button } from "@/components/ui/button";
 import { STORE_INFO } from "@/config/store";
 import { ProductGrid } from "@/features/catalog/components/product-card";
 import { getFeaturedProducts } from "@/features/catalog/queries";
+import { serializeJsonLd, storeJsonLd } from "@/features/catalog/seo";
+import { getStoreSettings } from "@/features/settings/queries";
+import { resolveSiteUrl } from "@/lib/env";
 
 /**
  * Hidden until the admin marks products as featured.
@@ -76,6 +79,22 @@ const HIGHLIGHTS = [
   },
 ] as const;
 
+/** schema.org Store: address and phone for local search results. */
+async function StoreJsonLd() {
+  // Per request (settings are cached): keeps the build independent of the
+  // database and the data current. Streams in the same HTML response.
+  await connection();
+  const settings = await getStoreSettings().catch(() => null);
+  if (!settings) return null;
+  const data = storeJsonLd(settings, resolveSiteUrl().replace(/\/$/, ""));
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
+    />
+  );
+}
+
 export default function HomePage() {
   return (
     <>
@@ -103,6 +122,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <StoreJsonLd />
+      </Suspense>
       <Suspense fallback={null}>
         <FeaturedProducts />
       </Suspense>
