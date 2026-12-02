@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { type CatalogFilters, PAGE_SIZE, toDbSort } from "./filters";
 import type { VariantView } from "./variants";
@@ -252,31 +253,34 @@ export async function getSitemapEntries(): Promise<SitemapEntry[]> {
   const supabase = createSupabasePublicClient();
   const [products, categories] = await Promise.all([
     // RLS already hides unpublished products; at least one active variant is
-    // required so the URL does not 404.
-    supabase
-      .from("products")
-      .select("slug, updated_at, variants:product_variants!inner ( is_active )")
-      .eq("is_active", true)
-      .eq("variants.is_active", true)
-      .order("slug")
-      .limit(5000),
-    supabase
-      .from("categories")
-      .select("slug, updated_at")
-      .eq("is_active", true)
-      .order("slug"),
+    // required so the URL does not 404. Paged past the 1000-row cap.
+    fetchAllRows((from, to) =>
+      supabase
+        .from("products")
+        .select(
+          "slug, updated_at, variants:product_variants!inner ( is_active )",
+        )
+        .eq("is_active", true)
+        .eq("variants.is_active", true)
+        .order("slug")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("categories")
+        .select("slug, updated_at")
+        .eq("is_active", true)
+        .order("slug")
+        .range(from, to),
+    ),
   ]);
-  if (products.error)
-    throw new Error(`sitemap products: ${products.error.message}`);
-  if (categories.error)
-    throw new Error(`sitemap categories: ${categories.error.message}`);
 
   return [
-    ...categories.data.map((c) => ({
+    ...categories.map((c) => ({
       path: `/categoria/${c.slug}`,
       updatedAt: c.updated_at,
     })),
-    ...products.data.map((p) => ({
+    ...products.map((p) => ({
       path: `/producto/${p.slug}`,
       updatedAt: p.updated_at,
     })),

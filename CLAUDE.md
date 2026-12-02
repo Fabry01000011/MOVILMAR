@@ -75,6 +75,9 @@ componentes de UI.
 ## Convenciones
 
 - Validación de entrada con Zod en el borde (server actions / route handlers).
+- Supabase corta cada respuesta en 1000 filas **sin error**. Todo listado que
+  pueda superarlas (productos, variantes, exportaciones, sitemap) usa
+  `fetchAllRows` (`src/lib/supabase/fetch-all.ts`) o pagina con `range`.
 - Commits enfocados: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
 - UI en español rioplatense (voseo). Código, identificadores y comentarios en
   inglés.

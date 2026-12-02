@@ -1,5 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 /**
  * Admin reads run with the admin's session (RLS shows drafts too) and are
@@ -20,16 +21,22 @@ export type AdminProductRow = {
 
 export async function listAdminProducts(): Promise<AdminProductRow[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      `id, slug, name, is_active,
-       category:categories ( name ),
-       variants:product_variants ( id, sku ),
-       images:product_images ( storage_path, position )`,
-    )
-    .order("name");
-  if (error) throw new Error(`admin products failed: ${error.message}`);
+  // Paged: the catalog exceeds Supabase's 1000-row response cap.
+  const data = await fetchAllRows((from, to) =>
+    supabase
+      .from("products")
+      .select(
+        `id, slug, name, is_active,
+         category:categories ( name ),
+         variants:product_variants ( id, sku ),
+         images:product_images ( storage_path, position )`,
+      )
+      .order("name")
+      .order("id")
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`admin products failed: ${e.message}`);
+  });
 
   return data.map((p) => {
     const cover = [...p.images].sort((a, b) => a.position - b.position)[0];

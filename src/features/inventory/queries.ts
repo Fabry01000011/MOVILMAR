@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { MovementType } from "./movement-schema";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export type InventoryRow = {
   variantId: string;
@@ -23,15 +24,21 @@ export type InventoryRow = {
  */
 export async function listInventory(): Promise<InventoryRow[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("product_variants")
-    .select(
-      `id, sku, option1_value, option2_value, option3_value,
-       stock_on_hand, stock_reserved, low_stock_threshold, is_active,
-       product:products!inner ( id, name, is_active )`,
-    )
-    .order("sku");
-  if (error) throw new Error(`inventory failed: ${error.message}`);
+  // Paged: the catalog exceeds Supabase's 1000-row response cap.
+  const data = await fetchAllRows((from, to) =>
+    supabase
+      .from("product_variants")
+      .select(
+        `id, sku, option1_value, option2_value, option3_value,
+         stock_on_hand, stock_reserved, low_stock_threshold, is_active,
+         product:products!inner ( id, name, is_active )`,
+      )
+      .order("sku")
+      .order("id")
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`inventory failed: ${e.message}`);
+  });
 
   return data
     .map((v) => ({

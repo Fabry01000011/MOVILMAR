@@ -6,6 +6,7 @@ import { requireAdmin } from "@/features/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CATALOG_TAGS } from "../queries";
 import { buildImportPlan, MAX_IMPORT_ROWS } from "./catalog-import";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 export type ImportStats = {
   products_created: number;
@@ -119,16 +120,22 @@ export async function importCatalog(table: unknown): Promise<ImportResult> {
 export async function exportCatalog(): Promise<string[][]> {
   await requireAdmin();
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      `name, slug, brand, description, option1_name, option2_name, option3_name, is_active, is_featured,
-       category_id,
-       variants:product_variants ( sku, option1_value, option2_value, option3_value,
-         price_ars_cents, sale_price_ars_cents, stock_on_hand, position )`,
-    )
-    .order("name");
-  if (error) throw new Error(`export failed: ${error.message}`);
+  // Paged: a backup must never be silently cut at Supabase's 1000-row cap.
+  const data = await fetchAllRows((from, to) =>
+    supabase
+      .from("products")
+      .select(
+        `name, slug, brand, description, option1_name, option2_name, option3_name, is_active, is_featured,
+         category_id,
+         variants:product_variants ( sku, option1_value, option2_value, option3_value,
+           price_ars_cents, sale_price_ars_cents, stock_on_hand, position )`,
+      )
+      .order("name")
+      .order("id")
+      .range(from, to),
+  ).catch((e: Error) => {
+    throw new Error(`export failed: ${e.message}`);
+  });
 
   // Categories separately (a handful of rows): a subcategory exports as
   // "Parent" + "Child" so the file re-imports in place.
