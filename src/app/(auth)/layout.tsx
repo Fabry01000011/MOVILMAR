@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
+
+export const metadata: Metadata = { robots: NOINDEX };
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
