@@ -20,6 +20,8 @@ import { deleteCategory, moveCategory, saveCategory } from "./category-actions";
 import { categoryInputSchema, type CategoryInput } from "./category-schema";
 import { fieldErrors, slugify } from "./product-schema";
 import type { AdminCategory } from "./queries";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function CategoryManager({
   categories,
@@ -291,14 +293,13 @@ function CategoryForm({
         </div>
         <div className="grid content-start gap-1.5">
           <Label htmlFor={`${formId}-parentId`}>Dentro de</Label>
-          <select
+          <NativeSelect
             {...field("parentId")}
             value={values.parentId}
             disabled={lockParent}
             onChange={(e) =>
               setValues((v) => ({ ...v, parentId: e.target.value }))
             }
-            className="border-input bg-background h-10 rounded-md border px-3 text-base disabled:opacity-60 sm:text-sm"
           >
             <option value="">Ninguna (categoría principal)</option>
             {parents.map((p) => (
@@ -306,7 +307,7 @@ function CategoryForm({
                 {p.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
           {lockParent ? (
             <p className="text-muted-foreground text-xs">
               Tiene subcategorías, así que queda como principal.
@@ -315,13 +316,11 @@ function CategoryForm({
           {error("parentId")}
         </div>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={values.isActive}
             onChange={(e) =>
               setValues((v) => ({ ...v, isActive: e.target.checked }))
             }
-            className="accent-primary size-5"
           />
           <span className="text-sm font-medium">Visible en la tienda</span>
         </label>

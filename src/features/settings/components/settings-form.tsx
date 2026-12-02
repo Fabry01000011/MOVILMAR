@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { fieldErrors } from "@/features/catalog/admin/product-schema";
 import { saveSettings } from "../actions";
 import { settingsInputSchema, type SettingsInput } from "../schema";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export function SettingsForm({
   initial,
@@ -91,11 +92,10 @@ export function SettingsForm({
   ) => (
     <div className="grid gap-1">
       <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={Boolean(values[key])}
           onChange={(e) => set(key, e.target.checked as never)}
-          className="accent-primary mt-0.5 size-5 shrink-0"
+          wrapperClassName="mt-0.5"
         />
         <span className="grid gap-0.5">
           <span className="text-sm font-medium">{label}</span>

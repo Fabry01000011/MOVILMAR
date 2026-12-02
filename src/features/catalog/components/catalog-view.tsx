@@ -1,6 +1,10 @@
 import { SearchX, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import {
   type CatalogFilters,
@@ -104,93 +108,92 @@ function FiltersForm({
   basePath,
   lockCategory,
 }: CatalogViewProps) {
-  const fields = (
-    <form action={basePath} method="get" className="grid gap-4">
-      <label className="grid gap-1.5 text-sm font-medium">
-        Buscar
-        <input
+  // Rendered twice (collapsible on phones, open on desktop): ids need a prefix.
+  const fields = (id: string) => (
+    <form action={basePath} method="get" className="grid gap-5">
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-filter-q`}>Buscar</Label>
+        <Input
+          id={`${id}-filter-q`}
           type="search"
           name="q"
           defaultValue={filters.query ?? ""}
           maxLength={80}
           placeholder="Producto, marca o código"
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-10 rounded-md border px-3 text-base font-normal outline-none focus-visible:ring-[3px] sm:text-sm"
         />
-      </label>
+      </div>
 
       {lockCategory ? null : (
-        <label className="grid gap-1.5 text-sm font-medium">
-          Categoría
-          <select
+        <div className="grid gap-2">
+          <Label htmlFor={`${id}-filter-category`}>Categoría</Label>
+          <NativeSelect
+            id={`${id}-filter-category`}
             name="categoria"
             defaultValue={filters.category ?? ""}
-            className="border-input bg-background h-10 rounded-md border px-3 text-base font-normal sm:text-sm"
           >
             <option value="">Todas</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.parentId ? `— ${c.name}` : c.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            <CategoryOptions categories={categories} />
+          </NativeSelect>
+        </div>
       )}
 
-      <fieldset className="grid gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">Precio (ARS)</legend>
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 text-sm leading-none font-medium">
+          Precio (ARS)
+        </legend>
         <div className="grid grid-cols-2 gap-2">
-          <input
+          <Input
             type="number"
             name="min"
             min={0}
             step={1}
             inputMode="numeric"
             defaultValue={filters.minPesos ?? ""}
-            placeholder="Mínimo"
+            placeholder="Desde"
             aria-label="Precio mínimo"
-            className="border-input bg-background h-10 min-w-0 rounded-md border px-3 text-base sm:text-sm"
+            className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
-          <input
+          <Input
             type="number"
             name="max"
             min={0}
             step={1}
             inputMode="numeric"
             defaultValue={filters.maxPesos ?? ""}
-            placeholder="Máximo"
+            placeholder="Hasta"
             aria-label="Precio máximo"
-            className="border-input bg-background h-10 min-w-0 rounded-md border px-3 text-base sm:text-sm"
+            className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
         </div>
       </fieldset>
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+        <Checkbox
           name="disponible"
           value="1"
           defaultChecked={filters.onlyAvailable}
-          className="accent-primary size-4"
         />
         Solo con stock
       </label>
 
-      <label className="grid gap-1.5 text-sm font-medium">
-        Ordenar por
-        <select
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-filter-sort`}>Ordenar por</Label>
+        <NativeSelect
+          id={`${id}-filter-sort`}
           name="orden"
           defaultValue={filters.sort}
-          className="border-input bg-background h-10 rounded-md border px-3 text-base font-normal sm:text-sm"
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
-        </select>
-      </label>
+        </NativeSelect>
+      </div>
 
-      <Button type="submit">Aplicar filtros</Button>
+      <Button type="submit" size="lg" className="w-full">
+        Aplicar filtros
+      </Button>
     </form>
   );
 
@@ -202,13 +205,41 @@ function FiltersForm({
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           Filtros y orden
         </summary>
-        <div className="mt-4">{fields}</div>
+        <div className="mt-4">{fields("m")}</div>
       </details>
       <div className="bg-card hidden rounded-xl border p-4 lg:block">
-        {fields}
+        {fields("d")}
       </div>
     </aside>
   );
+}
+
+/**
+ * Top-level categories with their subcategories grouped below. A group label
+ * is not selectable, so the parent itself is the group's first option.
+ */
+function CategoryOptions({ categories }: { categories: Category[] }) {
+  const parents = categories.filter((c) => c.parentId === null);
+  return parents.map((parent) => {
+    const children = categories.filter((c) => c.parentId === parent.id);
+    if (children.length === 0) {
+      return (
+        <option key={parent.id} value={parent.slug}>
+          {parent.name}
+        </option>
+      );
+    }
+    return (
+      <optgroup key={parent.id} label={parent.name}>
+        <option value={parent.slug}>Todo {parent.name}</option>
+        {children.map((child) => (
+          <option key={child.id} value={child.slug}>
+            {child.name}
+          </option>
+        ))}
+      </optgroup>
+    );
+  });
 }
 
 function EmptyState({ showReset }: { showReset: boolean }) {

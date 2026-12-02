@@ -17,6 +17,8 @@ import {
   type ProductInput,
   type VariantInput,
 } from "./product-schema";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export type CategoryChoice = { id: string; label: string };
 
@@ -203,11 +205,10 @@ export function ProductForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Categoría" error={errors.categoryId}>
             {(p) => (
-              <select
+              <NativeSelect
                 {...p}
                 value={values.categoryId}
                 onChange={(e) => set("categoryId", e.target.value)}
-                className="border-input bg-background h-10 rounded-md border px-3 text-base sm:text-sm"
               >
                 <option value="">Sin categoría</option>
                 {categories.map((c) => (
@@ -215,7 +216,7 @@ export function ProductForm({
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
           </Field>
           <Field label="Marca (opcional)" error={errors.brand}>
@@ -582,11 +583,10 @@ function Check({
 }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="accent-primary mt-0.5 size-5 shrink-0"
+        wrapperClassName="mt-0.5"
       />
       <span className="grid gap-0.5">
         <span className="text-sm font-medium">{label}</span>
